@@ -58,6 +58,15 @@ The [proofs](proofs/) cover explicit mathematical models, including these
 failure cases. [Measurement.lean](proofs/Measurement.lean) adds counting,
 token-prefix and file-offset laws to the [original proof suite](proofs/PROOF_RECEIPT.md).
 
+### Shared margin and rollback proofs
+
+[WeightMargins](proofs/bridges/WeightMargins.lean) checks the solved projection
+condition at row 1178 and a complete co-trigger bound. It imports the Principia
+role-edit and signed-residue results together with the Helix interference model.
+Run `bash tests/test_weight_margins.sh` with a local Principia Git repository.
+The [proof receipt](docs/evidence/weight-margins.md) gives the source pins,
+exact assumptions and a reproducible dependency check.
+
 ### Measurement proof audit
 
 ```text
