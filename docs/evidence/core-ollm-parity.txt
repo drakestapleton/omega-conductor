@@ -1,0 +1,3 @@
+parent	4.920047
+ns	4.665546
+merged_rh_ns_orth	4.920047

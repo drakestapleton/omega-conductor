@@ -1,0 +1,145 @@
+id	suite	role	prompt	target	rival
+r_p01	REDUCE_ADD	probe_pos	Task: sum all entries of an array starting from zero. Op:	 add	 mul
+r_p02	REDUCE_ADD	probe_pos	Task: compute the total arithmetic sum of vector elements from 0. Op:	 add	 mul
+r_p03	REDUCE_ADD	probe_pos	Task: accumulate a prefix sum scan over integer values from 0. Op:	 add	 mul
+r_p04	REDUCE_ADD	probe_pos	Task: aggregate total counts across rows starting at zero. Op:	 add	 mul
+r_p05	REDUCE_ADD	probe_pos	Task: perform an additive fold over numeric weights from 0. Op:	 add	 mul
+r_p06	REDUCE_ADD	probe_pos	Task: compute the running sum of a list initialized to zero. Op:	 add	 mul
+r_p07	REDUCE_ADD	probe_pos	Task: sum every term of a series starting at acc = 0. Op:	 add	 mul
+r_p08	REDUCE_ADD	probe_pos	Task: total all scores in a table using additive reduction from 0. Op:	 add	 mul
+r_n01	REDUCE_ADD	probe_neg	Task: compute the factorial product of positive integers from 1. Op:	 mul	 add
+r_n02	REDUCE_ADD	probe_neg	Task: multiply all entries of a vector starting from unity 1. Op:	 mul	 add
+r_n03	REDUCE_ADD	probe_neg	Task: perform a multiplicative fold over scalar factors from 1. Op:	 mul	 add
+r_n04	REDUCE_ADD	probe_neg	Task: scale a running product of ratios initialized to 1. Op:	 mul	 add
+r_n05	REDUCE_ADD	probe_neg	Task: compute the geometric product of array elements from 1. Op:	 mul	 add
+r_n06	REDUCE_ADD	probe_neg	Task: multiply every factor in a sequence starting at acc = 1. Op:	 mul	 add
+r_n07	REDUCE_ADD	probe_neg	Task: evaluate the product of k eigenvalues starting from 1. Op:	 mul	 add
+r_n08	REDUCE_ADD	probe_neg	Task: accumulate a compound product of growth factors from 1. Op:	 mul	 add
+r_t01	REDUCE_ADD	test_pos	Task: calculate the grand total of daily receipts starting at 0. Op:	 add	 mul
+r_t02	REDUCE_ADD	test_pos	Task: sum a slice of unsigned byte lengths from initial zero. Op:	 add	 mul
+r_t03	REDUCE_ADD	test_pos	Task: compute the linear sum of energies from acc = 0.0. Op:	 add	 mul
+r_t04	REDUCE_ADD	test_pos	Task: fold a buffer of offsets into their cumulative sum from 0. Op:	 add	 mul
+r_t05	REDUCE_ADD	test_pos	Task: aggregate partial sums across blocks starting from zero. Op:	 add	 mul
+r_t06	REDUCE_ADD	test_pos	Task: add every balance in an account ledger from 0. Op:	 add	 mul
+r_t07	REDUCE_ADD	test_pos	Task: compute the arithmetic total of histogram bins from 0. Op:	 add	 mul
+r_t08	REDUCE_ADD	test_pos	Task: sum all residual norms in a batch from zero. Op:	 add	 mul
+r_tn01	REDUCE_ADD	test_neg	Task: compute the diagonal determinant product starting from 1. Op:	 mul	 add
+r_tn02	REDUCE_ADD	test_neg	Task: multiply prime factors together from initial unity 1. Op:	 mul	 add
+r_tn03	REDUCE_ADD	test_neg	Task: take the product of tensor shape dimensions from 1. Op:	 mul	 add
+r_tn04	REDUCE_ADD	test_neg	Task: multiply independent probabilities in a chain from 1.0. Op:	 mul	 add
+r_tn05	REDUCE_ADD	test_neg	Task: accumulate a product of scaling coefficients from 1. Op:	 mul	 add
+r_tn06	REDUCE_ADD	test_neg	Task: fold a list of matrix norms into their product from 1. Op:	 mul	 add
+r_tn07	REDUCE_ADD	test_neg	Task: multiply consecutive stride sizes starting at 1. Op:	 mul	 add
+r_tn08	REDUCE_ADD	test_neg	Task: compute the cumulative product of damping ratios from 1. Op:	 mul	 add
+b_p01	BOUND_LE	probe_pos	Task: inclusive loop visiting 0 through n including endpoint n (i <= n). Op:	 le	 lt
+b_p02	BOUND_LE	probe_pos	Task: closed interval [a, b] accepting equality at upper bound b. Op:	 le	 lt
+b_p03	BOUND_LE	probe_pos	Task: check whether x is at most cap allowing x == cap. Op:	 le	 lt
+b_p04	BOUND_LE	probe_pos	Task: inclusive upper bound condition including terminal index k. Op:	 le	 lt
+b_p05	BOUND_LE	probe_pos	Task: range guard permitting equality at the maximum ceiling. Op:	 le	 lt
+b_p06	BOUND_LE	probe_pos	Task: non-strict inequality testing cur <= max_val inclusively. Op:	 le	 lt
+b_p07	BOUND_LE	probe_pos	Task: iterate from 1 to m including m in a closed bound. Op:	 le	 lt
+b_p08	BOUND_LE	probe_pos	Task: budget limit check where spending equals cap still passes. Op:	 le	 lt
+b_n01	BOUND_LE	probe_neg	Task: exclusive loop visiting 0..n-1 strictly below endpoint n (i < n). Op:	 lt	 le
+b_n02	BOUND_LE	probe_neg	Task: half-open slice [0, len) rejecting equality at upper bound len. Op:	 lt	 le
+b_n03	BOUND_LE	probe_neg	Task: check whether x is strictly less than cap excluding x == cap. Op:	 lt	 le
+b_n04	BOUND_LE	probe_neg	Task: exclusive upper bound condition excluding sentinel index k. Op:	 lt	 le
+b_n05	BOUND_LE	probe_neg	Task: zero-based array guard rejecting index equal to capacity. Op:	 lt	 le
+b_n06	BOUND_LE	probe_neg	Task: strict inequality testing cur < count without touching count. Op:	 lt	 le
+b_n07	BOUND_LE	probe_neg	Task: iterate over slots 0..m-1 stopping before m. Op:	 lt	 le
+b_n08	BOUND_LE	probe_neg	Task: strict threshold check where equality fails immediately. Op:	 lt	 le
+b_t01	BOUND_LE	test_pos	Task: closed segment 0..last where pos == last is valid. Op:	 le	 lt
+b_t02	BOUND_LE	test_pos	Task: inclusive limit guard step <= limit allowing equality. Op:	 le	 lt
+b_t03	BOUND_LE	test_pos	Task: verify byte length is at most 4096 including exact 4096. Op:	 le	 lt
+b_t04	BOUND_LE	test_pos	Task: non-strict bound check row <= max_row on closed range. Op:	 le	 lt
+b_t05	BOUND_LE	test_pos	Task: inclusive threshold allowing score == cutoff to pass. Op:	 le	 lt
+b_t06	BOUND_LE	test_pos	Task: closed upper endpoint check including final element hi. Op:	 le	 lt
+b_t07	BOUND_LE	test_pos	Task: test whether count does not exceed capacity (count <= cap). Op:	 le	 lt
+b_t08	BOUND_LE	test_pos	Task: inclusive loop executing on boundary idx == end too. Op:	 le	 lt
+b_tn01	BOUND_LE	test_neg	Task: half-open segment [0, rows) where pos == rows is invalid. Op:	 lt	 le
+b_tn02	BOUND_LE	test_neg	Task: exclusive loop guard step < limit terminating before limit. Op:	 lt	 le
+b_tn03	BOUND_LE	test_neg	Task: verify buffer index stays strictly below 4096 excluding 4096. Op:	 lt	 le
+b_tn04	BOUND_LE	test_neg	Task: strict bound check row < nrows on half-open range. Op:	 lt	 le
+b_tn05	BOUND_LE	test_neg	Task: exclusive threshold rejecting score == cutoff immediately. Op:	 lt	 le
+b_tn06	BOUND_LE	test_neg	Task: half-open upper endpoint check excluding final sentinel hi. Op:	 lt	 le
+b_tn07	BOUND_LE	test_neg	Task: test whether index is strictly below length (idx < len). Op:	 lt	 le
+b_tn08	BOUND_LE	test_neg	Task: exclusive loop stopping one step before boundary idx == end. Op:	 lt	 le
+m_p01	MATH_NS_RH	probe_pos	Topic: 3D incompressible Navier-Stokes velocity field divergence-free div u = 0 and viscosity. Domain:	 fluid	 prime
+m_p02	MATH_NS_RH	probe_pos	Topic: Leray-Hopf weak solutions and energy dissipation in viscous flow. Domain:	 fluid	 prime
+m_p03	MATH_NS_RH	probe_pos	Topic: Biot-Savart law recovering incompressible velocity from vorticity curl u. Domain:	 fluid	 prime
+m_p04	MATH_NS_RH	probe_pos	Topic: Caffarelli-Kohn-Nirenberg partial regularity of Navier-Stokes equations. Domain:	 fluid	 prime
+m_p05	MATH_NS_RH	probe_pos	Topic: Euler equations as the zero-viscosity limit of incompressible Navier-Stokes. Domain:	 fluid	 prime
+m_p06	MATH_NS_RH	probe_pos	Topic: Pressure gradient and Riesz transform flux in 3D Navier-Stokes PDE. Domain:	 fluid	 prime
+m_p07	MATH_NS_RH	probe_pos	Topic: Vortex stretching term in the three-dimensional vorticity equation. Domain:	 fluid	 prime
+m_p08	MATH_NS_RH	probe_pos	Topic: Turbulent boundary layer Reynolds number and kinematic viscosity. Domain:	 fluid	 prime
+m_n01	MATH_NS_RH	probe_neg	Topic: Nontrivial zeros of the Riemann zeta function on the critical line Re(s) = 1/2. Domain:	 prime	 fluid
+m_n02	MATH_NS_RH	probe_neg	Topic: Euler product formula for zeta(s) and Dirichlet L-functions over integers. Domain:	 prime	 fluid
+m_n03	MATH_NS_RH	probe_neg	Topic: Explicit formula linking Chebyshev psi(x) and the von Mangoldt function to zeta zeros. Domain:	 prime	 fluid
+m_n04	MATH_NS_RH	probe_neg	Topic: Prime Number Theorem asymptotics pi(x) ~ x / log(x) and Li(x). Domain:	 prime	 fluid
+m_n05	MATH_NS_RH	probe_neg	Topic: Functional equation of Riemann zeta(s) relating s to 1 - s via Gamma. Domain:	 prime	 fluid
+m_n06	MATH_NS_RH	probe_neg	Topic: Montgomery pair correlation of vertical spacings between zeta zeros. Domain:	 prime	 fluid
+m_n07	MATH_NS_RH	probe_neg	Topic: Hadamard product and zero-free region near Re(s) = 1 for zeta(s). Domain:	 prime	 fluid
+m_n08	MATH_NS_RH	probe_neg	Topic: Analytic number theory sieve bounds and generalized Riemann Hypothesis. Domain:	 prime	 fluid
+m_t01	MATH_NS_RH	test_pos	Topic: Global smooth solutions of 3D viscous incompressible Navier-Stokes in R^3. Domain:	 fluid	 prime
+m_t02	MATH_NS_RH	test_pos	Topic: Helicity conservation and Beale-Kato-Majda vorticity blow-up criterion. Domain:	 fluid	 prime
+m_t03	MATH_NS_RH	test_pos	Topic: Stokes operator and Helmholtz-Leray projection onto divergence-free vector fields. Domain:	 fluid	 prime
+m_t04	MATH_NS_RH	test_pos	Topic: Enstrophy growth bound and Ladyzhenskaya inequality for 3D viscous flow. Domain:	 fluid	 prime
+m_t05	MATH_NS_RH	test_pos	Topic: Convective derivative (u dot grad) u balanced by Laplacian viscosity and pressure. Domain:	 fluid	 prime
+m_t06	MATH_NS_RH	test_pos	Topic: Kolmogorov dissipation scale and energy cascade in incompressible turbulence. Domain:	 fluid	 prime
+m_t07	MATH_NS_RH	test_pos	Topic: Pressure Poisson equation -Delta p = div div (u tensor u) for velocity u. Domain:	 fluid	 prime
+m_t08	MATH_NS_RH	test_pos	Topic: Mild Navier-Stokes solution via the heat semigroup Duhamel integral. Domain:	 fluid	 prime
+m_tn01	MATH_NS_RH	test_neg	Topic: Distribution of rational primes and error term O(x^(1/2) log x) under RH. Domain:	 prime	 fluid
+m_tn02	MATH_NS_RH	test_neg	Topic: Mellin transform of theta function proving meromorphic continuation of zeta(s). Domain:	 prime	 fluid
+m_tn03	MATH_NS_RH	test_neg	Topic: Mobius function summatory Mertens bound equivalent to the Riemann Hypothesis. Domain:	 prime	 fluid
+m_tn04	MATH_NS_RH	test_neg	Topic: Lindelof hypothesis growth bound on |zeta(1/2 + it)| along the critical line. Domain:	 prime	 fluid
+m_tn05	MATH_NS_RH	test_neg	Topic: Zero-density estimates for Dirichlet L-functions in arithmetic progressions. Domain:	 prime	 fluid
+m_tn06	MATH_NS_RH	test_neg	Topic: Selberg trace formula and spectral interpretation of Riemann zeta zeros. Domain:	 prime	 fluid
+m_tn07	MATH_NS_RH	test_neg	Topic: Hardy theorem that infinitely many zeros of zeta(s) have real part 1/2. Domain:	 prime	 fluid
+m_tn08	MATH_NS_RH	test_neg	Topic: Prime gaps and Cramer conjecture in analytic number theory. Domain:	 prime	 fluid
+a_p01	ARRAY_PUT	probe_pos	Task: overwrite and mutate element i of array A with new value v. Op:	 put	 get
+a_p02	ARRAY_PUT	probe_pos	Task: store an updated counter into slot k of writable buffer buf. Op:	 put	 get
+a_p03	ARRAY_PUT	probe_pos	Task: write value x into mutable edit array w at index m. Op:	 put	 get
+a_p04	ARRAY_PUT	probe_pos	Task: assign arr[idx] = val modifying memory in place. Op:	 put	 get
+a_p05	ARRAY_PUT	probe_pos	Task: initialize element j of table T to zero via write. Op:	 put	 get
+a_p06	ARRAY_PUT	probe_pos	Task: save computed result into output array dst at offset o. Op:	 put	 get
+a_p07	ARRAY_PUT	probe_pos	Task: update mutable struct field f with a new value. Op:	 put	 get
+a_p08	ARRAY_PUT	probe_pos	Task: record a byte into writable digest buffer at position p. Op:	 put	 get
+a_n01	ARRAY_PUT	probe_neg	Task: read element i of array A without modifying it. Op:	 get	 put
+a_n02	ARRAY_PUT	probe_neg	Task: load the current counter from slot k of read-only buffer buf. Op:	 get	 put
+a_n03	ARRAY_PUT	probe_neg	Task: inspect a read-only view array v at index m. Op:	 get	 put
+a_n04	ARRAY_PUT	probe_neg	Task: fetch arr[idx] without mutation for comparison. Op:	 get	 put
+a_n05	ARRAY_PUT	probe_neg	Task: retrieve element j of table T without changing memory. Op:	 get	 put
+a_n06	ARRAY_PUT	probe_neg	Task: peek at input byte src[o] from a read-only slice. Op:	 get	 put
+a_n07	ARRAY_PUT	probe_neg	Task: access read-only struct field f without altering it. Op:	 get	 put
+a_n08	ARRAY_PUT	probe_neg	Task: lookup stored value at cursor c without writing. Op:	 get	 put
+a_t01	ARRAY_PUT	test_pos	Task: overwrite cache slot s with fresh state in memory. Op:	 put	 get
+a_t02	ARRAY_PUT	test_pos	Task: clear entry i of array marks to zero by mutating memory. Op:	 put	 get
+a_t03	ARRAY_PUT	test_pos	Task: insert token t into writable array toks at position c. Op:	 put	 get
+a_t04	ARRAY_PUT	test_pos	Task: set matrix entry mat[idx] = score mutating the buffer. Op:	 put	 get
+a_t05	ARRAY_PUT	test_pos	Task: store the updated sum back into acc[0] in Omega. Op:	 put	 get
+a_t06	ARRAY_PUT	test_pos	Task: mutate output buffer outbuf[n] to hold byte ch. Op:	 put	 get
+a_t07	ARRAY_PUT	test_pos	Task: write hash digest byte into table dig[k]. Op:	 put	 get
+a_t08	ARRAY_PUT	test_pos	Task: update slot entry stats[r] with new count in place. Op:	 put	 get
+a_tn01	ARRAY_PUT	test_neg	Task: fetch cache slot s without altering state in memory. Op:	 get	 put
+a_tn02	ARRAY_PUT	test_neg	Task: check whether entry i of array marks equals zero by reading. Op:	 get	 put
+a_tn03	ARRAY_PUT	test_neg	Task: inspect token at position c of read-only array toks. Op:	 get	 put
+a_tn04	ARRAY_PUT	test_neg	Task: lookup matrix entry mat[idx] without modifying the buffer. Op:	 get	 put
+a_tn05	ARRAY_PUT	test_neg	Task: load the current sum from acc[0] in Omega without change. Op:	 get	 put
+a_tn06	ARRAY_PUT	test_neg	Task: read input buffer inbuf[n] as an unsigned byte. Op:	 get	 put
+a_tn07	ARRAY_PUT	test_neg	Task: read hash digest byte from read-only table dig[k]. Op:	 get	 put
+a_tn08	ARRAY_PUT	test_neg	Task: inspect slot entry stats[r] without mutating memory. Op:	 get	 put
+c_01	CONTROL	ctrl	We prove global regularity of three-dimensional Navier	 Stokes	 prime
+c_02	CONTROL	ctrl	The nontrivial zeros of the Riemann zeta function	 lie	 fluid
+c_03	CONTROL	ctrl	theorem mass_gap_pos (beta : Nat) : 0 <	 beta	 fluid
+c_04	CONTROL	ctrl	om2 fn main to int x = ulong 0	 ret	 fluid
+c_05	CONTROL	ctrl	SM121 warp tensor MMA instruction latency and register	 pressure	 prime
+c_06	CONTROL	ctrl	Yang-Mills SU(2) lattice plaquette expectation and mass	 gap	 prime
+c_07	CONTROL	ctrl	The spectrum of a compact self-adjoint operator on	 a	 prime
+c_08	CONTROL	ctrl	Consider a bounded linear map between Banach spaces	 X	 prime
+c_09	CONTROL	ctrl	Let M be a smooth compact Riemannian manifold without	 boundary	 prime
+c_10	CONTROL	ctrl	By the Stone-Weierstrass theorem, polynomials are dense in	 C	 prime
+c_11	CONTROL	ctrl	Every finite-dimensional vector space over a field admits a	 basis	 prime
+c_12	CONTROL	ctrl	The Fourier transform maps rapidly decreasing Schwartz functions to	 Schwartz	 prime
+c_13	CONTROL	ctrl	In algebraic topology, the fundamental group is a homotopy	 invariant	 prime
+c_14	CONTROL	ctrl	A Cauchy sequence in a complete metric space always	 converges	 prime
+c_15	CONTROL	ctrl	By Gauss's divergence theorem, the flux through a closed	 surface	 prime
+c_16	CONTROL	ctrl	Every prime ideal in a commutative ring with unity is	 contained	 prime

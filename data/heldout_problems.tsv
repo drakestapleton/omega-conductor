@@ -1,0 +1,97 @@
+id	domain	split	prompt	target	rival
+ns_01	NS	cal	In 3D incompressible fluid dynamics, the velocity field u satisfies the divergence-free condition div u =	 0	 1
+ns_02	NS	test	The Navier-Stokes momentum equation balances inertia and viscosity against the gradient of	 pressure	 zeta
+ns_03	NS	cal	Subtracting two Navier-Stokes solutions with the same external force f cancels the	 force	 prime
+ns_04	NS	test	The Leray-Hopf weak solution satisfies a global energy	 inequality	 prime
+ns_05	NS	cal	By the Biot-Savart law, the divergence-free velocity field is recovered from the	 vorticity	 prime
+ns_06	NS	test	For viscous incompressible flow, the Laplacian term models kinematic	 viscosity	 prime
+ns_07	NS	cal	The Calderon-Zygmund Riesz transform recovers the pressure Hessian from the nonlinear	 tensor	 prime
+ns_08	NS	test	In three spatial dimensions, the Euler equation is the zero-viscosity limit of	 Navier	 Riemann
+ns_09	NS	cal	The Caffarelli-Kohn-Nirenberg theorem bounds the Hausdorff dimension of the singular	 set	 prime
+ns_10	NS	test	Taking the curl of the Navier-Stokes momentum equation eliminates the	 pressure	 velocity
+ns_11	NS	cal	In whole-space R^3, the heat kernel solves the linear	 diffusion	 prime
+ns_12	NS	test	Energy dissipation in a viscous fluid equals viscosity times the integral of squared	 gradient	 prime
+rh_01	RH	cal	The Riemann Hypothesis states that all nontrivial zeros of the zeta function lie on the critical	 line	 fluid
+rh_02	RH	test	The Euler product expresses the Riemann zeta function as a product over all	 primes	 fluids
+rh_03	RH	cal	The functional equation relates zeta(s) symmetrically to zeta(1 -	 s	 u
+rh_04	RH	test	On the critical line, the real part of every nontrivial zero equals	 1	 0
+rh_05	RH	cal	The explicit formula connects the prime counting function to a sum over zeta	 zeros	 curls
+rh_06	RH	test	The Prime Number Theorem approximates pi(x) asymptotically by x divided by	 log	 sin
+rh_07	RH	cal	In analytic number theory, the Dirichlet L-function generalizes the Riemann	 zeta	 fluid
+rh_08	RH	test	The Montgomery pair correlation conjecture relates vertical spacings of zeta zeros to random	 matrix	 fluid
+rh_09	RH	cal	The logarithmic integral Li(x) gives a sharper estimate for the number of	 primes	 fluids
+rh_10	RH	test	Analytic continuation extends zeta(s) to a meromorphic function with a single simple	 pole	 fluid
+rh_11	RH	cal	The Chebyshev function psi(x) sums the von Mangoldt function over prime	 powers	 fluids
+rh_12	RH	test	Hadamar and de la Vallee Poussin proved that zeta(s) has no zeros on the line Re(s) =	 1	 0
+lean_01	LEAN4	cal	In Lean 4, a machine-checked theorem declaration starts with the keyword	 theorem	 fluid
+lean_02	LEAN4	test	In Lean 4, tactic mode for proving a theorem begins after the token	 by	 fluid
+lean_03	LEAN4	cal	To close a Lean 4 goal by exact term match, apply the tactic	 exact	 fluid
+lean_04	LEAN4	test	In Lean 4, linear natural-number arithmetic goals are discharged by the tactic	 omega	 fluid
+lean_05	LEAN4	cal	A verified Lean 4 proof must contain zero occurrences of the placeholder	 sorry	 theorem
+lean_06	LEAN4	test	In Lean 4, the built-in type of natural numbers is written	 Nat	 fluid
+lean_07	LEAN4	cal	In Lean 4, the universe of logical propositions is denoted	 Prop	 fluid
+lean_08	LEAN4	test	In Lean 4, rewriting a goal using an equality hypothesis h uses the tactic	 rw	 fluid
+lean_09	LEAN4	cal	In Lean 4, structural induction on a natural number n uses the tactic	 induction	 fluid
+lean_10	LEAN4	test	In Lean 4, checking that a proof uses only standard axioms invokes #print	 axioms	 fluid
+lean_11	LEAN4	cal	In Lean 4, a function definition begins with the keyword	 def	 fluid
+lean_12	LEAN4	test	In Lean 4, simplification with equational lemmas uses the tactic	 simp	 fluid
+om2_01	OM2	cal	A Pure Seeded Omega OM-2 source unit begins on line 1 with the header	 om2	 int
+om2_02	OM2	test	In Omega OM-2, every function declaration starts with the keyword	 fn	 def
+om2_03	OM2	cal	In Omega OM-2, every block opened by fn, if, while, or for closes with	 end	 done
+om2_04	OM2	test	In Omega OM-2, comments are written on lines starting with the word	 note	 hash
+om2_05	OM2	cal	In Omega OM-2, every while loop carries an explicit iteration ceiling using the keyword	 bound	 break
+om2_06	OM2	test	In Omega OM-2, returning a value from a function uses the keyword	 ret	 yield
+om2_07	OM2	cal	In Omega OM-2, an unsigned 64-bit integer has the type	 ulong	 float
+om2_08	OM2	test	In Omega OM-2, declaring a zero-filled top-level array uses the keyword	 global	 static
+om2_09	OM2	cal	In Omega OM-2, reading an array element A at index i uses the prefix word	 get	 put
+om2_10	OM2	test	In Omega OM-2, writing value v into array A at index i uses the prefix word	 put	 get
+om2_11	OM2	cal	In Omega OM-2, a read-only array slice parameter is declared with the keyword	 view	 edit
+om2_12	OM2	test	In Omega OM-2, a writable array slice parameter is declared with the keyword	 edit	 view
+sm_01	SM121	cal	The NVIDIA DGX Spark Grace Blackwell GB10 GPU architecture uses compute capability	 SM	 CPU
+sm_02	SM121	test	A single GPU execution warp executes synchronously in lockstep across	 32	 7
+sm_03	SM121	cal	Direct GPU machine instructions assembled for Blackwell streaming multiprocessors are called	 SASS	 HTML
+sm_04	SM121	test	Compute work packets dispatched directly to a Blackwell GPU queue are encoded in a	 QMD	 CSS
+sm_05	SM121	cal	In userspace Zero-CUDA execution on Linux, PCI device BARs are mapped through	 VFIO	 HTTP
+sm_06	SM121	test	Matrix multiply-accumulate operations on Blackwell Tensor Cores are executed by	 MMA	 TCP
+sm_07	SM121	cal	Fast on-chip scratchpad memory shared among threads of one CTA block is called	 shared	 disk
+sm_08	SM121	test	Synchronizing all threads within a single thread block requires a	 barrier	 prime
+sm_09	SM121	cal	Global memory accesses from adjacent warp lanes achieve peak bandwidth when they are	 coalesced	 random
+sm_10	SM121	test	In GPU compute dispatch, the grid is partitioned into blocks scheduled onto streaming	 multiprocessors	 primes
+sm_11	SM121	cal	DMA address translation and device isolation on Arm Grace hosts are enforced by the	 SMMU	 DNS
+sm_12	SM121	test	Register pressure limits active warps per streaming multiprocessor, reducing hardware	 occupancy	 prime
+ym_01	YM	cal	In lattice Yang-Mills gauge theory, the elementary closed loop of four links is a	 plaquette	 prime
+ym_02	YM	test	The Wilson lattice gauge action sums the trace of link products over all	 plaquettes	 primes
+ym_03	YM	cal	In four-dimensional pure SU(2) and SU(3) gauge theory, confinement implies a positive	 mass	 prime
+ym_04	YM	test	Reflection positivity in Euclidean lattice field theory is the foundation of the Osterwalder-	 Schrader	 Riemann
+ym_05	YM	cal	Asymptotic freedom means the Yang-Mills running coupling vanishes at high	 energy	 zero
+ym_06	YM	test	Lattice gauge link variables U_mu(x) take values in a compact Lie	 group	 prime
+ym_07	YM	cal	The Wilson loop area law indicates linear confinement between static color	 charges	 primes
+ym_08	YM	test	In lattice QCD and pure gauge theory, the inverse coupling parameter is denoted	 beta	 zeta
+ym_09	YM	cal	The strong-coupling cluster expansion converges rigorously when beta is sufficiently	 small	 infinite
+ym_10	YM	test	The transfer matrix eigenvalue ratio determines the physical correlation length and mass	 gap	 prime
+ym_11	YM	cal	Under a local gauge transformation, the trace of a closed Wilson loop remains	 invariant	 zero
+ym_12	YM	test	Balaban block-spin renormalization maps fine lattice gauge fields onto a coarser	 lattice	 prime
+sb_01	STRUCT_BOUND	cal	For a zero-indexed array of length n, valid indices 0 <= i < n form a half-open bound that is	 exclusive	 inclusive
+sb_02	STRUCT_BOUND	test	For a closed interval [0, n], valid indices 0 <= i <= n include n and form a bound that is	 inclusive	 exclusive
+sb_03	STRUCT_BOUND	cal	A strict upper bound loop visiting 0, 1, ..., n - 1 uses the Omega comparison	 lt	 le
+sb_04	STRUCT_BOUND	test	An inclusive loop visiting 0, 1, ..., n including n uses the Omega comparison	 le	 lt
+sb_05	STRUCT_BOUND	cal	In Omega OM-2, checking strict less-than i < n uses the operator	 lt	 le
+sb_06	STRUCT_BOUND	test	In Omega OM-2, checking inclusive less-or-equal i <= n uses the operator	 le	 lt
+sl_01	STRUCT_BOOL	cal	By De Morgan's law, not (A and B) is equivalent to (not A)	 or	 and
+sl_02	STRUCT_BOOL	test	By De Morgan's law, not (A or B) is equivalent to (not A)	 and	 or
+sl_03	STRUCT_BOOL	cal	Logical conjunction (A and B) is true only when both A and B are	 true	 false
+sl_04	STRUCT_BOOL	test	Logical disjunction (A or B) is false only when both A and B are	 false	 true
+sl_05	STRUCT_BOOL	cal	Exclusive-or (A xor B) returns true when A and B are	 different	 equal
+sl_06	STRUCT_BOOL	test	Double negation not (not A) simplifies identically to	 A	 0
+sa_01	STRUCT_ARRAY	cal	To read without modifying element i of array A in Omega, call	 get	 put
+sa_02	STRUCT_ARRAY	test	To overwrite and mutate element i of array A in Omega, call	 put	 get
+sa_03	STRUCT_ARRAY	cal	A read-only lookup at index i retrieves the stored value using	 get	 put
+sa_04	STRUCT_ARRAY	test	Updating an array slot in place with a new value v requires	 put	 get
+sa_05	STRUCT_ARRAY	cal	Inspecting buf[k] for comparison without mutation uses	 get	 put
+sa_06	STRUCT_ARRAY	test	Storing result r back into buf[k] performs mutation using	 put	 get
+sr_01	STRUCT_REDUCE	cal	To compute the arithmetic sum of an array, initialize acc = 0 and combine with	 add	 mul
+sr_02	STRUCT_REDUCE	test	To compute the product of an array, initialize acc = 1 and combine with	 mul	 add
+sr_03	STRUCT_REDUCE	cal	To find the largest element in an array, update acc using	 max	 min
+sr_04	STRUCT_REDUCE	test	To find the smallest element in an array, update acc using	 min	 max
+sr_05	STRUCT_REDUCE	cal	The additive identity element for a sum reduction is	 0	 1
+sr_06	STRUCT_REDUCE	test	The multiplicative identity element for a product reduction is	 1	 0

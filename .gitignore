@@ -1,0 +1,8 @@
+build/
+bin/
+*.sp
+*.sp2
+*.ck
+*.bin
+*.tmp
+.DS_Store
