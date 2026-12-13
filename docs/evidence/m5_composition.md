@@ -1,5 +1,7 @@
 # Milestone V Receipt: 6-Level Neural Composition Engine (`conductor-compose`)
 
+> **Historical receipt.** The four composite witnesses were selected after success was known. They provide no prospective success rate. The scores below compare against designated rivals. [See the measured audit](../MEASUREMENT.md).
+
 - **Source:** `om/engine/conductor_compose.om` (Pure Seeded Omega `OM-2`, zero C/gcc/Python scaffolding)
 - **Binary:** `bin/conductor-compose`
 - **Compiler Pin:** `/home/drakestapleton/omega-mv/seed/out/omc` (`sha256: 6ac2b1e7bd9b37f8800a0199960f9cb8170707d9fc58f51f3f00125a2d070173`)

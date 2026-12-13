@@ -93,7 +93,6 @@ global sub_ct ulong 144
 global sub_tgt ulong 144
 global sub_riv ulong 144
 global sub_toks ulong 3456
-global sub_tokbuf ulong 24
 
 note Cached Layer-8 input states (144 x 24 x 384 = 1,327,104 f64 = 10.6 MB)
 global sub_hcache f64 1327104
@@ -138,6 +137,20 @@ global sub_edit_pass ulong 144
 global sub_edit_dl f64 144
 global sub_ms_u ulong 32
 global sub_ms_f f64 8
+
+fn subEncode cs ulong cl ulong to ulong
+if or gt cs 65536 gt cl 4096
+exit 65
+end
+if gt add cs cl 65536
+exit 65
+end
+buf = new uchar 4096 0
+for i ulong cl bound 4096
+put buf i get sub_fbuf add cs i
+end
+ret bpe_encode part buf 0 cl
+end
 
 fn sub_str_eq a view uchar * b view uchar * to bool
 if ne len a len b
@@ -248,7 +261,7 @@ put sub_role p rv
 ret
 end
 if eq col 3
-nt = bpe_encode part sub_fbuf cs cl
+nt = subEncode cs cl
 if eq nt 0
 exit 41
 end
@@ -266,7 +279,7 @@ end
 ret
 end
 if eq col 4
-nt = bpe_encode part sub_fbuf cs cl
+nt = subEncode cs cl
 if eq nt 0
 exit 42
 end
@@ -274,7 +287,7 @@ put sub_tgt p get bpe_toks 0
 ret
 end
 if eq col 5
-nt = bpe_encode part sub_fbuf cs cl
+nt = subEncode cs cl
 if eq nt 0
 exit 43
 end
@@ -383,6 +396,15 @@ put abuf add AB_HCUR i get sub_hcache add base i
 end
 end
 
+fn subCtrl p ulong to void
+ci = sub p 128
+cbase = mul ci SP_V
+for c ulong SP_V
+put sub_ctrl_l0 add cbase c get act_logits c
+end
+put sub_ctrl_top1 ci logits_argmax
+end
+
 fn sub_probe_rec p ulong last_t ulong to void
 rl_off = add AB_RL mul last_t SP_F
 dst_rl = mul p SP_F
@@ -404,16 +426,12 @@ bp = 1
 end
 put sub_base_pass p bp
 if eq get sub_role p 4
-ci = sub p 128
-cbase = mul ci SP_V
-for c ulong SP_V
-put sub_ctrl_l0 add cbase c get act_logits c
-end
-put sub_ctrl_top1 ci logits_argmax
+subCtrl p
 end
 end
 
 fn sub_probe_one p ulong to void
+sub_tokbuf = new ulong 24 0
 ct = get sub_ct p
 poff = mul p SUB_CT
 for k ulong ct bound 24
@@ -481,6 +499,12 @@ put sub_sp_stats 1 mul 100.0f64 div sub 1536.0f64 mact 1536.0f64
 put sub_sp_stats 2 div f64 tot_o f64 nprobe
 end
 
+fn subScore pm f64 pa ulong fa ulong nm f64 na ulong to f64
+p = mul pm add f64 pa f64 fa
+n = mul nm add f64 na 1.0f64
+ret sub p mul 3.0f64 n
+end
+
 fn sub_eval_neuron_suite s ulong j ulong to void
 pa = ulong 0
 fa = ulong 0
@@ -511,7 +535,7 @@ end
 end
 pm = div ps 8.0f64
 nm = div ns 8.0f64
-sc = sub mul pm add f64 pa f64 fa mul 3.0f64 mul nm add f64 na 1.0f64
+sc = subScore pm pa fa nm na
 if gt sc get sub_best_sc s
 put sub_best_sc s sc
 put sub_best_j s j
@@ -589,13 +613,18 @@ end
 put sub_sel 4 sub_find_dead_j sel_s
 end
 
+fn subAxis wp ulong wn ulong d ulong to f64
+g = get w_spine add SP_GF_OFF d
+u = mul g sub get w_spine add wp d get w_spine add wn d
+ret u
+end
+
 fn sub_compute_v tok_pos ulong tok_neg ulong alpha f64 to f64
 wp = mul tok_pos SP_D
 wn = mul tok_neg SP_D
 ss = 0.0f64
 for d ulong SP_D
-g = get w_spine add SP_GF_OFF d
-u = mul g sub get w_spine add wp d get w_spine add wn d
+u = subAxis wp wn d
 put sub_v d u
 ss = add ss mul u u
 end
@@ -656,6 +685,15 @@ end
 ret x
 end
 
+fn subHV base ulong hj f64 sc f64 d2 ulong to f64
+hv2 = add get sub_hcache add base d2 mul hj get sub_v d2
+ret mul div hv2 sc get w_spine add SP_GF_OFF d2
+end
+
+fn subTokenDelta wp ulong wn ulong d2 ulong to f64
+ret sub get w_spine add wp d2 get w_spine add wn d2
+end
+
 fn sub_probe_margin_one p ulong jstar ulong wp ulong wn ulong to f64
 hj = get sub_rl add mul p SP_F jstar
 base = add mul p mul SUB_CT SP_D mul sub get sub_ct p 1 SP_D
@@ -667,9 +705,9 @@ end
 sc = fsqrt add div ss 384.0f64 0.00001f64
 dp = 0.0f64
 for d2 ulong SP_D
-hv2 = add get sub_hcache add base d2 mul hj get sub_v d2
-z = mul div hv2 sc get w_spine add SP_GF_OFF d2
-dp = add dp mul z sub get w_spine add wp d2 get w_spine add wn d2
+z = subHV base hj sc d2
+v = subTokenDelta wp wn d2
+dp = add dp mul z v
 end
 ret dp
 end
@@ -872,6 +910,38 @@ end
 ret md
 end
 
+fn subDriftAt midx ulong p ulong save_det bool to void
+b = mul midx 8
+md = sub_eval_ctrl_drift p
+if save_det
+put sub_edit_dl p md
+end
+if eq bitcast ulong md 0
+put sub_ev_u add b 2 add get sub_ev_u add b 2 1
+end
+if gt md get sub_ev_f add mul midx 4 1
+put sub_ev_f add mul midx 4 1 md
+end
+if eq logits_argmax get sub_ctrl_top1 sub p 128
+put sub_ev_u add b 3 add get sub_ev_u add b 3 1
+end
+end
+
+fn subScoreAt midx ulong p ulong save_det bool mrg f64 ps ulong to void
+rv = get sub_role p
+b = mul midx 8
+if and eq get sub_suite p get sub_sel 0 eq rv 2
+put sub_ev_u b add get sub_ev_u b ps
+put sub_ev_f mul midx 4 add get sub_ev_f mul midx 4 mrg
+end
+if and eq get sub_suite p get sub_sel 0 eq rv 3
+put sub_ev_u add b 1 add get sub_ev_u add b 1 ps
+end
+if eq rv 4
+subDriftAt midx p save_det
+end
+end
+
 fn sub_eval_model_step midx ulong p ulong is_parent bool save_det bool to void
 ct = get sub_ct p
 sub_cache_load p ct
@@ -888,30 +958,11 @@ if save_det
 put sub_edit_mrg p mrg
 put sub_edit_pass p ps
 end
-rv = get sub_role p
-b = mul midx 8
-if and eq get sub_suite p get sub_sel 0 eq rv 2
-put sub_ev_u b add get sub_ev_u b ps
-put sub_ev_f mul midx 4 add get sub_ev_f mul midx 4 mrg
+subScoreAt midx p save_det mrg ps
 end
-if and eq get sub_suite p get sub_sel 0 eq rv 3
-put sub_ev_u add b 1 add get sub_ev_u add b 1 ps
-end
-if eq rv 4
-md = sub_eval_ctrl_drift p
-if save_det
-put sub_edit_dl p md
-end
-if eq bitcast ulong md 0
-put sub_ev_u add b 2 add get sub_ev_u add b 2 1
-end
-if gt md get sub_ev_f add mul midx 4 1
-put sub_ev_f add mul midx 4 1 md
-end
-if eq logits_argmax get sub_ctrl_top1 sub p 128
-put sub_ev_u add b 3 add get sub_ev_u add b 3 1
-end
-end
+
+fn subEligible p ulong rv ulong to bool
+ret or eq rv 4 and eq get sub_suite p get sub_sel 0 or eq rv 2 eq rv 3
 end
 
 fn sub_eval_model midx ulong sp_path view uchar * is_parent bool save_det bool to void
@@ -927,7 +978,7 @@ put sub_ev_f add mul midx 4 k 0.0f64
 end
 for p ulong SUB_MAXP
 rv = get sub_role p
-if or eq rv 4 and eq get sub_suite p get sub_sel 0 or eq rv 2 eq rv 3
+if subEligible p rv
 sub_eval_model_step midx p is_parent save_det
 end
 end
@@ -1254,13 +1305,14 @@ am = sub_parse_u64 5
 if or ge j SP_F or ge tpos SP_V ge tneg SP_V
 exit 2
 end
-ol = argread 6 io_path 0 4096
+outbuf = new uchar 4096 0
+ol = argread 6 outbuf 0 4096
 if le ol 0
 exit 2
 end
 u = sub_compute_v tpos tneg div f64 am 1000000.0f64
-sub_write_rank1_sp CANON_ORTH_PATH part io_path 0 ulong ol j 1.0f64
-if not sha_file_ro part io_path 0 ulong ol
+sub_write_rank1_sp CANON_ORTH_PATH part outbuf 0 ulong ol j 1.0f64
+if not sha_file_ro part outbuf 0 ulong ol
 exit 33
 end
 io_puts CD_EDIT_OK
@@ -1281,15 +1333,16 @@ end
 if not bpe_load CANON_BPE_PATH
 exit 11
 end
-al = argread 1 io_arg 0 4096
+verb = new uchar 4096 0
+al = argread 1 verb 0 4096
 if le al 0
 exit 2
 end
-if sub_str_eq part io_arg 0 ulong al CMD_RUN
+if sub_str_eq part verb 0 ulong al CMD_RUN
 sub_cmd_run
 ret 0
 end
-if sub_str_eq part io_arg 0 ulong al CMD_EDIT
+if sub_str_eq part verb 0 ulong al CMD_EDIT
 sub_cmd_edit
 ret 0
 end

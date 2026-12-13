@@ -1,5 +1,7 @@
 # Milestone VIII Receipt: Substrate Independence / Immortal Proof (`conductor-immortal`)
 
+> **Historical receipt.** This historical account describes a previous write path. The current offline replay rejects the intervention. First-token accuracy differs from discrimination and a CK02 control changed. [See the measured audit](../MEASUREMENT.md).
+
 - **Source:** `om/engine/conductor_immortal.om` (Pure Seeded Omega `OM-2`, dual native `OLLMBPE1` encoders, `OLLMCK02` + looped `OLLMCK03` + `OLLMSP01` exact f64 transformer forward engine, closed-form dual Ridge mechanism synthesis, native loopback TCP Spark Cortex client, zero C/gcc/Python scaffolding)
 - **Binary:** `bin/conductor-immortal`
 - **Compiler Pin:** `/home/drakestapleton/omega-mv/seed/out/omc` (`sha256: 6ac2b1e7bd9b37f8800a0199960f9cb8170707d9fc58f51f3f00125a2d070173`)

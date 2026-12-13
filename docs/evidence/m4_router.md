@@ -1,5 +1,7 @@
 # Milestone IV Receipt: Deterministic Semantic Router (`conductor-route`)
 
+> **Historical receipt.** The ranks below refer to chosen specialists. All listed successes use the designated rival. The first route produced the correct top token on 7/66 test items. [See the measured audit](../MEASUREMENT.md).
+
 - **Source:** `om/engine/conductor_route.om` (Pure Seeded Omega `OM-2`, zero C/gcc/Python scaffolding)
 - **Binary:** `bin/conductor-route`
 - **Compiler Pin:** `/home/drakestapleton/omega-mv/seed/out/omc` (`sha256: 6ac2b1e7bd9b37f8800a0199960f9cb8170707d9fc58f51f3f00125a2d070173`)

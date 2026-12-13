@@ -1,15 +1,10 @@
 om2
-note conductor_recurse.om: Milestone VII Closed Recursive Failure-Diagnosis Loop (Pure Seeded OM-2).
-note Implements Solve -> Verify -> Deterministic Failure Classification & Repair:
-note   1. WRONG_ROUTE: Diagnoses cal misroutes, runs mistake-driven prototype repair strictly on cal,
-note      verifies blindly on unseen test (66), registers superseding routing rule in live Cortex :18080.
-note   2. INTERFERENCE: Diagnoses worst interfering pair (cal-only), writes live Interfering entity &
-note      interferes_with claim to Spark Cortex :18080, switches to non-interfering/orthogonal composition
-note      and verifies exact recovery on unseen test breaks.
-note   3. MISSING_CAPABILITY: Invokes conductor-core's bin/substrate-lab edit via fork+execprog+waitpid
-note      on an isolated copy of merged_rh_ns_orth.sp (0 gradient steps, 3072 B rank-1 W2 edit),
-note      independently evaluates unseen variations + untouched control preservation in Pure-OM-2,
-note      and registers the verified new capability in live Spark Cortex :18080.
+note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note Reproduce the historical M7 interventions as offline diagnostics.
+note No Cortex connection, authorization token or prewritten claim.
+note Run from a disposable work directory with the verified replay inputs.
+note Exit 76 means measured rejection. 77 means independent review needed.
+note Both keep eligibility zero. Any other failure invalidates the run.
 
 const MAXP ulong 132
 const N_MODS ulong 18
@@ -26,7 +21,7 @@ const WPE0 ulong 1572864
 const GF0 ulong 15833088
 const P_TOT ulong 15833472
 const SP1_P ulong 1770624
-const T_SEQ ulong 32
+const T_SEQ ulong 128
 
 const MAGIC_HINC ulong 3544408016969157967
 const MAGIC_HDLT ulong 3544426705482927439
@@ -37,11 +32,7 @@ const BPE_MAGIC ulong 3550332126946413647
 const FNV_BASIS ulong 14695981039346656037
 const FNV_PRIME ulong 1099511628211
 
-const CX_PORT ulong 18080
-const CX_TO_NS long 5000000000
-const ST_OK ulong 200
-const ST_CREATED ulong 201
-
+note Append replay_math.om at build time.
 note M-III / M-IV state
 global p_tgt ulong 132
 global p_riv ulong 132
@@ -50,14 +41,11 @@ global cal_idx ulong 66
 global cal_cnt ulong 1
 global test_idx ulong 66
 global test_cnt ulong 1
-global rt_init ulong 132
 global h_in f64 50688
 global h_norm f64 50688
 global h_del f64 861696
 global m_pass ulong 2376
-global m_marg f64 2376
 global sp_active ulong 17
-global sp_cal_acc f64 17
 
 note Stage 1 WRONG_ROUTE repaired linear prototypes (17 x 384 + bias)
 global rw f64 6528
@@ -69,24 +57,22 @@ global gf_b f64 384
 global htmp f64 384
 global d_a f64 384
 global d_b f64 384
-global i_stats ulong 8
 
 note Stage 3 MISSING_CAPABILITY full Pure-OM-2 forward engine + BPE (ck.bin + isolated rank-1 .sp)
 global wt f64 15833472
 global spw f64 1770624
-global hcur f64 12288
-global hsave f64 12288
-global anrm f64 12288
-global qbuf f64 12288
-global kbuf f64 12288
-global ubuf f64 12288
-global obuf f64 12288
-global hmid f64 12288
-global bnrm f64 12288
-global fbuf f64 49152
-global ascr f64 32
+global hcur f64 52224
+global anrm f64 52224
+global qbuf f64 52224
+global kbuf f64 52224
+global ubuf f64 52224
+global obuf f64 52224
+global hmid f64 52224
+global bnrm f64 384
+global fbuf f64 1536
+global ascr f64 136
 global zvec f64 384
-global ptok ulong 64
+global ptok ulong 136
 
 note OLLMBPE1 tables
 global bpe_ma ushort 4096
@@ -101,46 +87,26 @@ global exbuf uchar 2048
 global exlen ulong 1
 global wstat uchar 16
 
-note Cortex HTTP client buffers
-global envb uchar 8192
-global tok uchar 4096
-global tokn ulong 1
-global saddr uchar 16
-global req uchar 16384
-global reqn ulong 1
-global body uchar 8192
-global bodyn ulong 1
-global resp uchar 131072
-global respn ulong 1
-global cx_ok ulong 1
-
 note General I/O scratch
 global rbuf uchar 524288
-global hdr uchar 256
-global tsvb uchar 65536
 global decb uchar 32
 global hexb uchar 16
-global s3_cnt ulong 12
 
 text p_ck1 "/home/drakestapleton/work/arxiv-model/run/gb10/ck.bin"
 text p_bpe "/home/drakestapleton/work/arxiv-model/run/merges4096.bin"
 text p_sp14 "/home/drakestapleton/work/omega_principia_1/strands/merged_rh_ns_orth.sp"
 text p_sp07 "/home/drakestapleton/work/omega_principia_1/rung1/run4h_v2/strands/sm121_sass.sp"
 text p_sp08 "/home/drakestapleton/work/omega_principia_1/rung1/run4h_v2/strands/yang_mills.sp"
-text p_trunk "/home/drakestapleton/workspace/omega-conductor/build/m3_trunk.bin"
-text p_hinc "/home/drakestapleton/workspace/omega-conductor/data/h_in_cache.bin"
-text p_hdlt "/home/drakestapleton/workspace/omega-conductor/data/m3_h_deltas.bin"
-text p_mlgt "/home/drakestapleton/workspace/omega-conductor/data/m3_logits.bin"
-text p_routes "/home/drakestapleton/workspace/omega-conductor/docs/evidence/m4_routes.tsv"
-text p_sublab "/home/drakestapleton/workspace/omega-conductor/bin/substrate-lab"
-text p_out_sp "/home/drakestapleton/workspace/omega-conductor/build/m7_recurse_rank1.sp"
-text t_sub_edit "edit"
-text t_sub_j "1178"
-text t_sub_am "18309929"
+text p_trunk "build/m3_trunk.bin"
+text p_hinc "data/h_in_cache.bin"
+text p_hdlt "data/m3_h_deltas.bin"
+text p_mlgt "data/m3_logits.bin"
+text p_sublab "bin/substrate-lab"
+text p_out_sp "build/replay1178.sp"
 text t_tok_le " add"
 text t_tok_lt " mul"
 
-note Unseen REDUCE_ADD test prompts (8 pos, 8 neg) + 8 untouched control prompts (strictly unseen during probe!)
+note Historical ADD, MUL and unrelated controls. All are replay material.
 text bp_0 "Task: calculate the grand total of daily receipts starting at 0. Op:"
 text bp_1 "Task: sum a slice of unsigned byte lengths from initial zero. Op:"
 text bp_2 "Task: compute the linear sum of energies from acc = 0.0. Op:"
@@ -168,100 +134,53 @@ text ct_5 "By the Biot-Savart law, the velocity field is recovered from"
 text ct_6 "Analytic continuation extends the Riemann zeta function to a meromorphic"
 text ct_7 "In Pure Seeded Omega OM-2, every block closes with the keyword"
 
-note Cortex API templates
-text t_env_tok "CORTEX_TOKEN="
-text t_post_wr "POST /api/cortex/write HTTP/1.1"
-text t_post_sr "POST /api/cortex/search HTTP/1.1"
-text t_host "Host: 127.0.0.1:18080"
-text t_auth "Authorization: Bearer "
-text t_ct "Content-Type: application/json"
-text t_cl "Content-Length: "
-text t_conn "Connection: close"
-text t_ent_1 "{\"kind\":\"entity\",\"value\":{\"id\":"
-text t_ent_2 ",\"space\":\"omega-conductor-score\",\"entityType\":"
-text t_ent_3 ",\"canonicalName\":"
-text t_ent_4 ",\"content\":"
-text t_ent_5 "}}"
-text t_clm_1 "{\"kind\":\"claim\",\"value\":{\"id\":"
-text t_clm_2 ",\"space\":\"omega-conductor-score\",\"subjectEntityId\":"
-text t_clm_3 ",\"predicate\":"
-text t_clm_4 ",\"objectEntityId\":"
-text t_clm_5 ",\"confidence\":1.0}}"
-
-note Cortex entity/claim payloads for M-VII closed-loop actions
-text cx_r0_id "semid-m7-route-v0"
-text cx_r0_nm "RouterRule:v0:initial-m4"
-text cx_r0_ct "routing_rule=v0; tag=m7_route_repair_chain; status=initial_pre_repair"
-text cx_r1_id "semid-m7-route-v1"
-text cx_r1_nm "RouterRule:v1:m7-repaired-prototypes"
-text cx_r1_ct "routing_rule=v1; tag=m7_route_repair_chain; diagnosis=WRONG_ROUTE; repair=cal_only_mistake_driven_prototype_update; verified_blind_unseen=true"
-text cx_rs_cid "cl-m7-sup-route-v1"
-text cx_ty_rt "routing_rule"
-text cx_pr_sup "supersedes"
-
-text cx_i_id "semid-interf-sp07-sp08"
-text cx_i_ty "interference_record"
-text cx_i_nm "InterferenceEdge:sp07-sp08:M7-Verified"
-text cx_i_ct "diagnosis=INTERFERENCE; necessity_class=Interfering; pair=semid-sp-07,semid-sp-08; cal_breaks=20; unseen_breaks=29; mitigation=cortex_exclusion_and_orthogonal_residual_composition; recovery_verified_on_unseen=true"
-text cx_i_c1 "cl-m7-interf-07-08"
-text cx_i_c2 "cl-m7-class-interf-07"
-text cx_sp07 "semid-sp-07"
-text cx_sp08 "semid-sp-08"
-text cx_tx_in "tax-interfering"
-text cx_pr_in "interferes_with"
-text cx_pr_cl "classified_as"
-
-text cx_c_id "semid-cap-m7-rank1-reduce-add"
-text cx_c_ty "engineered_capability"
-text cx_c_nm "Capability:REDUCE_ADD:Rank1-Neuron1178-ZeroBaseline"
-text cx_c_ct "diagnosis=MISSING_CAPABILITY; necessity_class=Essential,Reconstructible; substrate=merged_rh_ns_orth.sp(semid-sp-14); neuron_j=1178; w2_byte_offset=13062192; bytes_modified=3072; alpha=18.309929; gradients=0; foundation_edits=0; tool=bin/substrate-lab; unseen_pos_gain=0/8->5/8; unseen_neg_kept=8/8->8/8; unseen_total=8/16->13/16; controls_zero_drift=verified; reversible_sha256=7c2834bb5e83d47bc20ca416b6120fc70e329094cceaad8bd54dbfd4bd6d5341"
-text cx_c_c1 "cl-m7-cap-derived-sp14"
-text cx_sp14 "semid-sp-14"
-text cx_pr_dv "derived_from"
-
 text t_nl "\n"
 text t_neg "-"
-text t_err_io "ERR_RECURSE_IO\n"
-text t_hdr "=== M-VII CLOSED RECURSIVE FAILURE-DIAGNOSIS LOOP (PURE OM-2 + LIVE CORTEX :18080 + SUBSTRATE-LAB) ===\n"
-text t_s1_h "\n--- STAGE 1: WRONG_ROUTE DIAGNOSIS & CAL-ONLY PROTOTYPE REPAIR ---\n"
-text t_s1_1 "WRONG_ROUTE_DIAGNOSED cal_wrong_route_count="
-text t_s1_2 " cal_before="
-text t_s1_3 " cal_after="
-text t_s1_4 " unseen_before="
-text t_s1_5 " unseen_after="
-text t_s1_6 " cortex_supersede_ok="
-text t_s2_h "\n--- STAGE 2: INTERFERENCE DIAGNOSIS, LIVE CORTEX CLAIM & ORTHOGONAL RECOVERY ---\n"
-text t_s2_1 "INTERFERENCE_DIAGNOSED pair=(7,8) cal_naive_breaks="
-text t_s2_2 " unseen_naive_breaks="
-text t_s2_3 " unseen_recovered_orth_or_excl="
-text t_s2_4 " unseen_naive_pass="
-text t_s2_5 " unseen_safe_pass="
-text t_s2_6 " cortex_claim_ok="
-text t_s3_h "\n--- STAGE 3: MISSING_CAPABILITY -> BIN/SUBSTRATE-LAB RANK-1 SURGEON -> BLIND UNSEEN VERIFY ---\n"
-text t_s3_1 "SUBSTRATE_LAB_INVOKED rc="
-text t_s3_2 " tok_add="
-text t_s3_3 " tok_mul="
-text t_s3_4 " orig_fnv=0x"
-text t_s3_5 " edited_fnv=0x"
-text t_s3_6 " bytes_diff="
-text t_s3_7 "MISSING_CAP_UNSEEN_EVAL base_pos="
-text t_s3_8 " edited_pos="
-text t_s3_9 " base_neg="
-text t_s3_10 " edited_neg="
-text t_s3_11 " pos_margin_delta_milli="
-text t_s3_12 " ctrl_zero_drift="
-text t_s3_13 " ctrl_top1_kept="
-text t_s3_14 " cortex_register_ok="
-text t_done "\nM7_RECURSIVE_LOOP_COMPLETE\n"
+text crTab "\t"
+text crFull "uncut"
+text crPrompt "prompt\tgroup_index_encoded_used\t"
+text crEncoding "tokenization\tadd=2588\tmul=287,305\t287=space_m\t305=ul\n"
+text crEmits "greedy\tgroup_index_edited_ids_sentinel4096_word\t"
+text crStats "words\tgroup_n_before_after_gain_loss\t"
+text crMode "cropped_prompts\t"
+text crReplay "replay"
+text t_sub_edit "edit"
+text t_sub_j "1178"
+text t_sub_am "18309929"
+text crLimit "max_encoded_prefix\t"
+text crStart "M7_REPLAY\t1\tmode=offline\tprior_intervention=1\tfresh=0\tlevels_3_to_9=UNVERIFIED\tauto_register=0\n"
+text crHeader "kind\tcontrast\tn\trival_before\trival_after\trival_gain\trival_loss\ttoken_before\ttoken_after\ttoken_gain\ttoken_loss\tstatus\n"
+text crRow "panel\t"
+text crCal "calibration\troute_default0_to_centroid\t"
+text crSafe "recovery\tpair_7_8_cal_breaks_test_breaks_recovered\t"
+text crRank "artifact\tbase_fnv_edit_fnv_changed_bytes_mean_add_delta_milli\t"
+text crCtrl "controls\tresidual_bit_equal_top1_equal_n\t"
+text crOld "route_default0_to_centroid"
+text crOrth "naive_to_orth_gain7_replay"
+text crDom "naive_to_orth_gain8_probe"
+text crAdd "reduce_add"
+text crMul "reduce_mul"
+text crSum "reduce_combined"
+text crNo "REJECTED\n"
+text crInsufficient "INSUFFICIENT_EVIDENCE\n"
+text crFail "REJECTED\teligible=0\twrites=0\n"
+text crHold "NEEDS_INDEPENDENT_VERIFICATION\teligible=0\twrites=0\n"
+text crEnd "M7_REPLAY_END\t"
+global crArg uchar 32
+global crTop ulong 2376
+global crTotals ulong 72
+global crStat ulong 24
+global crBytes uchar 16
+global crOutput ulong 10
+global crStack ulong 4096
 
-note ---- output helpers ----
 fn o_txt s view uchar * to void
 n = len s
 k = ulong 0
 while lt k n bound 65536
 w = write 1 s k sub n k
 if le w 0
-break
+exit 74
 end
 k = add k ulong w
 end
@@ -271,6 +190,9 @@ fn o_u64 v ulong to void
 if eq v 0
 put decb 0 uchar 48
 w = write 1 decb 0 1
+if ne w 1
+exit 74
+end
 ret
 end
 x = v
@@ -284,6 +206,9 @@ i = ulong 0
 while lt i n bound 24
 j = sub sub n 1 i
 w = write 1 decb j 1
+if ne w 1
+exit 74
+end
 i = add i 1
 end
 end
@@ -307,6 +232,9 @@ put hexb i uchar add 87 h
 end
 end
 w = write 1 hexb 0 16
+if ne w 16
+exit 74
+end
 end
 
 fn fexp x f64 to f64
@@ -383,262 +311,118 @@ end
 ret x
 end
 
-note ---- Live Spark Cortex (:18080) client ----
-fn load_token to bool
-c = ulong envcnt
-p = len t_env_tok
-for i ulong c bound 4096
-n = envread i envb 0 len envb
-if ge n long p
-same = true
-for j ulong p bound 64
-if ne get envb j get t_env_tok j
-same = false
-end
-end
-if same
-tl = sub ulong n p
-while gt tl 0 bound 4096
-ch = get envb add p sub tl 1
-if or eq ch 10 eq ch 13
-tl = sub tl 1
-else
-break
-end
-end
-if eq tl 0
+fn crBlock fd int bytes ulong tag ulong a ulong b ulong to bool
+if not crSize fd bytes
 ret false
 end
-for k ulong tl bound 4096
-put tok k get envb add p k
+if not pread_all fd 0 32
+ret false
 end
-put tokn 0 tl
+if or ne rbuf_u64 0 tag ne rbuf_u64 8 MAXP
+ret false
+end
+ret and eq rbuf_u64 16 a eq rbuf_u64 24 b
+end
+
+fn crLogits fd int idx ulong tgt ulong riv ulong to void
+if not pread_all fd add 32 mul idx 32768 32768
+exit 65
+end
+m = sub crRead mul tgt 8 crRead mul riv 8
+m = crFinite m
+if gt m 0.0
+put m_pass idx 1
+end
+best = ulong 0
+v = crRead 0
+for j ulong V_DIM
+x = crRead mul j 8
+if gt x v
+best = j
+v = x
+end
+end
+if eq best tgt
+put crTop idx 1
+end
+end
+
+fn crYes x bool to ulong
+if x
+ret 1
+end
+ret 0
+end
+fn crField x ulong to void
+o_u64 x
+o_txt crTab
+end
+fn crInc k ulong n ulong to void
+put crTotals k add n get crTotals k
+end
+fn crPair p ulong a ulong b ulong to void
+if or gt a 1 gt b 1
+exit 65
+end
+crInc p a
+crInc add p 1 b
+crInc add p 2 crYes gt b a
+crInc add p 3 crYes lt b a
+end
+fn crTrack k ulong a ulong b ulong c ulong d ulong to void
+p = mul k 9
+crInc p 1
+crPair add p 1 a b
+crPair add p 5 c d
+end
+fn crCheck p ulong n ulong to void
+x = get crTotals p
+y = get crTotals add p 1
+g = get crTotals add p 2
+l = get crTotals add p 3
+if or gt l x gt add x g n
+exit 65
+end
+if ne add y l add x g
+exit 65
+end
+end
+
+note A measured improvement must survive both comparisons, all
+note negative examples and every exact control. No pass authorizes reuse.
+fn crClean k ulong gain bool to bool
+p = mul k 9
+if or ne get crTotals add p 4 0 ne get crTotals add p 8 0
+ret false
+end
+if gain
+if eq get crTotals add p 3 0
+ret false
+end
+if eq get crTotals add p 7 0
+ret false
+end
+end
 ret true
 end
+fn crReport label view uchar * k ulong n ulong clean bool to void
+p = mul k 9
+if ne get crTotals p n
+exit 65
 end
+crCheck add p 1 n
+crCheck add p 5 n
+o_txt crRow
+o_txt label
+o_txt crTab
+for j ulong 9
+crField get crTotals add p j
 end
-ret false
+if clean
+o_txt crInsufficient
+else
+o_txt crNo
 end
-
-fn b_reset to void
-put bodyn 0 0
-end
-
-fn b_ch c uchar to void
-o = get bodyn 0
-if lt o len body
-put body o c
-put bodyn 0 add o 1
-end
-end
-
-fn b_raw s view uchar * to void
-for i ulong len s bound 8192
-b_ch get s i
-end
-end
-
-fn b_str s view uchar * to void
-b_ch uchar 34
-for i ulong len s bound 8192
-c = get s i
-if or eq c 34 eq c 92
-b_ch uchar 92
-end
-b_ch c
-end
-b_ch uchar 34
-end
-
-fn r_raw s view uchar * to void
-n = len s
-o = get reqn 0
-for i ulong n bound 16384
-if ge add o i len req
-break
-end
-put req add o i get s i
-end
-put reqn 0 add o n
-end
-
-fn r_crlf to void
-o = get reqn 0
-put req o uchar 13
-put req add o 1 uchar 10
-put reqn 0 add o 2
-end
-
-fn r_u64 v ulong to void
-if eq v 0
-o = get reqn 0
-put req o uchar 48
-put reqn 0 add o 1
-ret
-end
-x = v
-n = ulong 0
-while gt x 0 bound 24
-put decb n uchar add 48 rem x 10
-x = div x 10
-n = add n 1
-end
-i = ulong 0
-while lt i n bound 24
-o = get reqn 0
-put req o get decb sub sub n 1 i
-put reqn 0 add o 1
-i = add i 1
-end
-end
-
-fn cx_post_write to bool
-if eq get tokn 0 0
-ret false
-end
-put reqn 0 0
-r_raw t_post_wr
-r_crlf
-r_raw t_host
-r_crlf
-r_raw t_auth
-tn = get tokn 0
-o = get reqn 0
-for ti ulong tn bound 4096
-put req add o ti get tok ti
-end
-put reqn 0 add o tn
-r_crlf
-r_raw t_ct
-r_crlf
-r_raw t_cl
-r_u64 get bodyn 0
-r_crlf
-r_raw t_conn
-r_crlf
-r_crlf
-bn = get bodyn 0
-o2 = get reqn 0
-for bi ulong bn bound 8192
-put req add o2 bi get body bi
-end
-put reqn 0 add o2 bn
-fd = socknew 2 1 0
-if lt fd 0
-ret false
-end
-put saddr 0 uchar 2
-put saddr 1 uchar 0
-put saddr 2 uchar shr CX_PORT 8
-put saddr 3 uchar and CX_PORT 255
-put saddr 4 uchar 127
-put saddr 5 uchar 0
-put saddr 6 uchar 0
-put saddr 7 uchar 1
-for z ulong 8 bound 8
-put saddr add 8 z uchar 0
-end
-if ne connect int fd saddr 0 16 0
-x = fclose int fd
-ret false
-end
-k = ulong 0
-rn = get reqn 0
-while lt k rn bound 2048
-w = waitio int fd 4 CX_TO_NS
-if le w 0
-x = fclose int fd
-ret false
-end
-s = send int fd req k sub rn k 0
-if le s 0
-x = fclose int fd
-ret false
-end
-k = add k ulong s
-end
-gn = ulong 0
-while lt gn len resp bound 4096
-w2 = waitio int fd 1 CX_TO_NS
-if le w2 0
-break
-end
-rv = recv int fd resp gn sub len resp gn 0
-if le rv 0
-break
-end
-gn = add gn ulong rv
-end
-x2 = fclose int fd
-if lt gn 12
-ret false
-end
-ret eq get resp 9 50
-end
-
-fn cx_put_ent id view uchar * ty view uchar * nm view uchar * ct view uchar * to bool
-b_reset
-b_raw t_ent_1
-b_str id
-b_raw t_ent_2
-b_str ty
-b_raw t_ent_3
-b_str nm
-b_raw t_ent_4
-b_str ct
-b_raw t_ent_5
-ret cx_post_write
-end
-
-fn cx_put_clm id view uchar * subj view uchar * pred view uchar * obj view uchar * to bool
-b_reset
-b_raw t_clm_1
-b_str id
-b_raw t_clm_2
-b_str subj
-b_raw t_clm_3
-b_str pred
-b_raw t_clm_4
-b_str obj
-b_raw t_clm_5
-ret cx_post_write
-end
-
-note ---- Load M-III & M-IV inputs (O_RDONLY) ----
-fn parse_u64_tsv pos ulong tot ulong to ulong
-v = ulong 0
-i = pos
-while lt i tot bound 32
-c = get tsvb i
-if or lt c 48 gt c 57
-break
-end
-v = add mul v 10 ulong sub c 48
-i = add i 1
-end
-ret v
-end
-
-fn next_tab pos ulong tot ulong to ulong
-i = pos
-while lt i tot bound 256
-if or eq get tsvb i 9 eq get tsvb i 10
-ret add i 1
-end
-i = add i 1
-end
-ret tot
-end
-
-fn next_nl pos ulong tot ulong to ulong
-i = pos
-while lt i tot bound 512
-if eq get tsvb i 10
-ret add i 1
-end
-i = add i 1
-end
-ret tot
 end
 
 fn load_m3_m4 to bool
@@ -651,6 +435,9 @@ tfd = fopen p_trunk 0 len p_trunk 0 0
 if lt tfd 0
 ret false
 end
+if not crBlock int tfd 9745856 MAGIC_HINC 384 17
+exit 65
+end
 cc = ulong 0
 tc = ulong 0
 for p ulong MAXP bound 132
@@ -661,26 +448,54 @@ end
 put p_tgt p rbuf_u64 8
 put p_riv p rbuf_u64 16
 sp = rbuf_u64 24
+if or gt sp 1 or eq rbuf_u64 0 0 gt rbuf_u64 0 24
+exit 65
+end
+if or ge get p_tgt p V_DIM ge get p_riv p V_DIM
+exit 65
+end
+if eq get p_tgt p get p_riv p
+exit 65
+end
 put p_split p sp
 if eq sp 0
-if lt cc 66
+if ge cc 66
+exit 65
+else
 put cal_idx cc p
 cc = add cc 1
 end
 else
-if lt tc 66
+if ge tc 66
+exit 65
+else
 put test_idx tc p
 tc = add tc 1
 end
 end
 end
 x1 = fclose int tfd
+if or ne cc 66 ne tc 66
+exit 65
+end
 put cal_cnt 0 cc
 put test_cnt 0 tc
 
+if not crHinc
+ret false
+end
+if not crHdlt
+ret false
+end
+ret crMlgt
+end
+fn crHinc to bool
 hfd = fopen p_hinc 0 len p_hinc 0 0
 if lt hfd 0
 ret false
+end
+if not crBlock int hfd 405536 MAGIC_HINC 384 17
+exit 65
 end
 for p2 ulong MAXP bound 132
 if not pread_all int hfd add 32 mul p2 3072 3072
@@ -690,7 +505,7 @@ end
 base = mul p2 D_DIM
 ss = 0.0f64
 for d ulong D_DIM bound 384
-v = bitcast f64 rbuf_u64 mul d 8
+v = crRead mul d 8
 put h_in add base d v
 ss = add ss mul v v
 end
@@ -701,9 +516,15 @@ end
 end
 x2 = fclose int hfd
 
+ret eq x2 0
+end
+fn crHdlt to bool
 dfd = fopen p_hdlt 0 len p_hdlt 0 0
 if lt dfd 0
 ret false
+end
+if not crBlock int dfd 6893600 MAGIC_HDLT 17 384
+exit 65
 end
 for p3 ulong MAXP bound 132
 for s ulong N_SPEC bound 17
@@ -714,75 +535,42 @@ ret false
 end
 db = mul idx_d D_DIM
 for d3 ulong D_DIM bound 384
-put h_del add db d3 bitcast f64 rbuf_u64 mul d3 8
+put h_del add db d3 crRead mul d3 8
 end
 end
 end
 x3 = fclose int dfd
 
+ret eq x3 0
+end
+fn crMlgt to bool
 lfd = fopen p_mlgt 0 len p_mlgt 0 0
 if lt lfd 0
 ret false
+end
+if not crBlock int lfd 77856800 MAGIC_MLGT 18 4096
+exit 65
 end
 for p4 ulong MAXP bound 132
 tgt = get p_tgt p4
 riv = get p_riv p4
 for m ulong N_MODS bound 18
 idx = add mul p4 N_MODS m
-bo = add 32 mul idx 32768
-if not pread_all int lfd add bo mul tgt 8 8
-x = fclose int lfd
-ret false
-end
-ltv = bitcast f64 rbuf_u64 0
-if not pread_all int lfd add bo mul riv 8 8
-x = fclose int lfd
-ret false
-end
-lrv = bitcast f64 rbuf_u64 0
-mrg = sub ltv lrv
-put m_marg idx mrg
-if gt mrg 0.0
-put m_pass idx 1
-else
-put m_pass idx 0
+crLogits int lfd idx tgt riv
 end
 end
-end
-x4 = fclose int lfd
-
-rfd = fopen p_routes 0 len p_routes 0 0
-if lt rfd 0
-ret false
-end
-tot = ulong 0
-while lt tot len tsvb bound 65536
-rd = read int rfd tsvb tot sub len tsvb tot
-if le rd 0
-break
-end
-tot = add tot ulong rd
-end
-x5 = fclose int rfd
-pos = next_nl 0 tot
-rows = ulong 0
-while and lt pos tot lt rows MAXP bound 256
-pr = parse_u64_tsv pos tot
-pos = next_tab pos tot
-pos = next_tab pos tot
-pos = next_tab pos tot
-pos = next_tab pos tot
-s0 = parse_u64_tsv pos tot
-pos = next_nl pos tot
-if lt pr MAXP
-put rt_init pr s0
-rows = add rows 1
-end
-end
-ret eq rows MAXP
+ret eq fclose int lfd 0
 end
 
-note ---- STAGE 1: WRONG_ROUTE Diagnosis & Mistake-Driven Cal-Only Repair ----
+fn crPrototype hbase ulong s ulong to f64
+wb = mul s D_DIM
+sc = get rb s
+for d ulong D_DIM bound 384
+x = get rw add wb d
+sc = add sc mul x get h_norm add hbase d
+end
+ret crFinite sc
+end
 fn predict_repaired p ulong to ulong
 hbase = mul p D_DIM
 best_s = ulong 0
@@ -791,11 +579,7 @@ for s ulong N_SPEC bound 17
 if eq get sp_active s 0
 continue
 end
-wb = mul s D_DIM
-sc = get rb s
-for d ulong D_DIM bound 384
-sc = add sc mul get rw add wb d get h_norm add hbase d
-end
+sc = crPrototype hbase s
 if gt sc best_v
 best_v = sc
 best_s = s
@@ -804,40 +588,13 @@ end
 ret best_s
 end
 
-fn repair_one_cal p ulong eta f64 to void
-sh = predict_repaired p
-if ne get m_pass add mul p N_MODS add sh 1 0
-ret
-end
-bs = ulong 99
-bsc = -1.0e30f64
-for sa2 ulong N_SPEC bound 17
-if eq get sp_active sa2 0
-continue
-end
-idx = add mul p N_MODS add sa2 1
-if eq get m_pass idx 1
-sc = add get sp_cal_acc sa2 mul 0.05 get m_marg idx
-if gt sc bsc
-bsc = sc
-bs = sa2
+fn crAccumulate wb ulong hb ulong to void
+for d ulong D_DIM
+idx = add wb d
+v = get h_norm add hb d
+put rw idx add get rw idx v
 end
 end
-end
-if lt bs N_SPEC
-hb = mul p D_DIM
-wb_p = mul bs D_DIM
-wb_n = mul sh D_DIM
-for d2 ulong D_DIM bound 384
-hv = get h_norm add hb d2
-put rw add wb_p d2 add get rw add wb_p d2 mul eta hv
-put rw add wb_n d2 sub get rw add wb_n d2 mul eta hv
-end
-put rb bs add get rb bs mul eta 0.20
-put rb sh sub get rb sh mul eta 0.20
-end
-end
-
 fn fit_cal_centroids nc ulong to void
 for s ulong N_SPEC bound 17
 put rb s 0.0f64
@@ -846,19 +603,13 @@ for d ulong D_DIM bound 384
 put rw add wb d 0.0f64
 end
 if eq get sp_active s 1
-pc = ulong 0
 for i ulong nc bound 66
 p2 = get cal_idx i
 ps = get m_pass add mul p2 N_MODS add s 1
-pc = add pc ps
 if eq ps 1
-hb = mul p2 D_DIM
-for d2 ulong D_DIM bound 384
-put rw add wb d2 add get rw add wb d2 get h_norm add hb d2
+crAccumulate wb mul p2 D_DIM
 end
 end
-end
-put sp_cal_acc s div f64 pc f64 nc
 nrm = 0.0f64
 for d3 ulong D_DIM bound 384
 v = get rw add wb d3
@@ -866,85 +617,36 @@ nrm = add nrm mul v v
 end
 invn = div 1.0 fsqrt add nrm 1.0e-12
 for d4 ulong D_DIM bound 384
-put rw add wb d4 mul get rw add wb d4 invn
+idx2 = add wb d4
+put rw idx2 mul get rw idx2 invn
 end
 end
 end
 end
 
-fn run_stage1_wrong_route to void
-o_txt t_s1_h
-nc = get cal_cnt 0
-nt = get test_cnt 0
-
-note Initial v0 router: uncalibrated static default ord=0 (merged_rh_ns.sp) before activation-prototype repair
-wr_cal = ulong 0
-cal_bef = ulong 0
-for i2 ulong nc bound 66
-p = get cal_idx i2
-ok = get m_pass add mul p N_MODS 1
-cal_bef = add cal_bef ok
-if eq ok 0
-any = ulong 0
-for sa ulong N_SPEC bound 17
-if and eq get sp_active sa 1 eq get m_pass add mul p N_MODS add sa 1 1
-any = 1
+fn crStageOne to void
+fit_cal_centroids get cal_cnt 0
+for i ulong MAXP
+p = mul i N_MODS
+before = add p 1
+after = add before predict_repaired i
+if eq get p_split i 0
+put crStat 0 add get crStat 0 get m_pass before
+put crStat 1 add get crStat 1 get m_pass after
+else
+a = get m_pass before
+b = get m_pass after
+crTrack 0 a b get crTop before get crTop after
 end
 end
-if eq any 1
-wr_cal = add wr_cal 1
-end
-end
-end
-
-tst_bef = ulong 0
-for j ulong nt bound 66
-pt = get test_idx j
-tst_bef = add tst_bef get m_pass add mul pt N_MODS 1
-end
-
-note Closed-loop WRONG_ROUTE repair STRICTLY on cal ONLY:
-fit_cal_centroids nc
-
-cal_aft = ulong 0
-for i3 ulong nc bound 66
-p3 = get cal_idx i3
-s3 = predict_repaired p3
-cal_aft = add cal_aft get m_pass add mul p3 N_MODS add s3 1
-end
-
-tst_aft = ulong 0
-for j2 ulong nt bound 66
-pt2 = get test_idx j2
-st2 = predict_repaired pt2
-tst_aft = add tst_aft get m_pass add mul pt2 N_MODS add st2 1
-end
-
-note Record superseding routing repair in live Spark Cortex :18080
-c1 = cx_put_ent cx_r0_id cx_ty_rt cx_r0_nm cx_r0_ct
-c2 = cx_put_ent cx_r1_id cx_ty_rt cx_r1_nm cx_r1_ct
-c3 = cx_put_clm cx_rs_cid cx_r1_id cx_pr_sup cx_r0_id
-cx_all = ulong 0
-if and c1 and c2 c3
-cx_all = 1
-end
-
-o_txt t_s1_1
-o_u64 wr_cal
-o_txt t_s1_2
-o_u64 cal_bef
-o_txt t_s1_3
-o_u64 cal_aft
-o_txt t_s1_4
-o_u64 tst_bef
-o_txt t_s1_5
-o_u64 tst_aft
-o_txt t_s1_6
-o_u64 cx_all
+o_txt crCal
+crField get crStat 0
+crField get crStat 1
+o_u64 get cal_cnt 0
 o_txt t_nl
+crReport crOld 0 66 crClean 0 true
 end
 
-note ---- STAGE 2: INTERFERENCE Diagnosis, Live Cortex Claim & Orthogonal Recovery ----
 fn load_gf_of path view uchar * dst_a bool to bool
 fd = fopen path 0 len path 0 0
 if lt fd 0
@@ -954,7 +656,28 @@ if not pread_all int fd 0 48
 x = fclose int fd
 ret false
 end
-nlay = sub rbuf_u64 16 8
+if not crSize int fd 28326960
+exit 65
+end
+if or ne rbuf_u64 0 MAGIC_SP01 ne rbuf_u64 8 8
+exit 65
+end
+if or ne rbuf_u64 16 10 ne rbuf_u64 24 8689643349590638861
+exit 65
+end
+if ne rbuf_u64 32 3540864
+exit 65
+end
+if dst_a
+if ne rbuf_u64 40 1858064523595204091
+exit 65
+end
+else
+if ne rbuf_u64 40 872555641492658628
+exit 65
+end
+end
+nlay = ulong 2
 gfoff = add 48 mul mul nlay LSTR 8
 if not pread_all int fd gfoff 3072
 x2 = fclose int fd
@@ -962,7 +685,7 @@ ret false
 end
 x3 = fclose int fd
 for d ulong D_DIM bound 384
-v = bitcast f64 rbuf_u64 mul d 8
+v = crRead mul d 8
 if dst_a
 put gf_a d v
 else
@@ -972,130 +695,108 @@ end
 ret true
 end
 
-fn eval_pair_res_proj p ulong sA ulong sB ulong orth bool to f64
-bh = mul p D_DIM
-bA = mul add mul p N_SPEC sA D_DIM
-bB = mul add mul p N_SPEC sB D_DIM
-dot_ab = 0.0f64
-norm_a = 0.0f64
-for i ulong D_DIM bound 384
-da = get h_del add bA i
-db = get h_del add bB i
-put d_a i da
-put d_b i db
-dot_ab = add dot_ab mul da db
-norm_a = add norm_a mul da da
+fn crDecompose a ulong b ulong orth bool to f64
+dot = 0.0f64
+norm = 0.0f64
+for i ulong D_DIM
+x = get h_del add a i
+y = get h_del add b i
+put d_a i x
+put d_b i y
+dot = add dot mul x y
+norm = add norm mul x x
 end
-proj = 0.0f64
-wB = 1.0f64
-if orth
-if gt norm_a 1.0e-12
-proj = div dot_ab norm_a
+if and orth gt norm 1.0e-12
+ret div dot norm
 end
-wB = 0.25f64
+ret 0.0f64
 end
-ss = 0.0f64
-for j ulong D_DIM bound 384
-da2 = get d_a j
-db2 = sub get d_b j mul proj da2
-v = add get h_in add bh j add da2 mul wB db2
-put htmp j v
-ss = add ss mul v v
+fn crCombine base ulong factor f64 weight f64 to f64
+s = 0.0f64
+for j ulong D_DIM
+x = get d_a j
+y = sub get d_b j mul factor x
+v = add get h_in add base j add x mul weight y
+put htmp j crFinite v
+s = add s mul v v
 end
-s = fsqrt add div ss 384.0 0.00001
-tgt = get p_tgt p
-riv = get p_riv p
-wt_t = mul tgt D_DIM
-wt_r = mul riv D_DIM
-lt_v = 0.0f64
-lr_v = 0.0f64
-for k ulong D_DIM bound 384
-gv = get gf_a k
+ret fsqrt add div s 384.0 0.00001
+end
+fn crProject p ulong scale f64 orth bool gain8 bool to f64
+for k ulong D_DIM
+g = get gf_a k
+if gain8
+g = get gf_b k
+end
 if not orth
-gv = mul 0.5 add get gf_a k get gf_b k
+g = mul 0.5 add g get gf_b k
 end
-zj = mul div get htmp k s gv
-lt_v = add lt_v mul zj get wt add wt_t k
-lr_v = add lr_v mul zj get wt add wt_r k
+v = div get htmp k scale
+put zvec k crFinite mul v g
 end
-ret sub lt_v lr_v
+a = crValue get p_tgt p
+b = crValue get p_riv p
+ret crFinite sub a b
 end
-
-fn run_stage2_interference to void
-o_txt t_s2_h
-ok_ga = load_gf_of p_sp07 true
-ok_gb = load_gf_of p_sp08 false
-nc = get cal_cnt 0
-nt = get test_cnt 0
-
-note Pair (7, 8) identified strictly from cal interference audit
-cal_brk = ulong 0
-for i ulong nc bound 66
-p = get cal_idx i
-p7 = get m_pass add mul p N_MODS 8
-p8 = get m_pass add mul p N_MODS 9
-if or eq p7 1 eq p8 1
-if le eval_pair_res_proj p 7 8 false 0.0
-cal_brk = add cal_brk 1
+fn eval_pair_res_proj p ulong sA ulong sB ulong orth bool gain8 bool to f64
+a = mul add mul p N_SPEC sA D_DIM
+b = mul add mul p N_SPEC sB D_DIM
+f = crDecompose a b orth
+w = 1.0f64
+if orth
+w = 0.25f64
 end
-end
+s = crCombine mul p D_DIM f w
+ret crProject p s orth gain8
 end
 
-note Record Interfering entity + interferes_with claim in live Spark Cortex :18080!
-ci1 = cx_put_ent cx_i_id cx_i_ty cx_i_nm cx_i_ct
-ci2 = cx_put_clm cx_i_c1 cx_sp07 cx_pr_in cx_sp08
-ci3 = cx_put_clm cx_i_c2 cx_sp07 cx_pr_cl cx_tx_in
-cx_i_ok = ulong 0
-if and ci1 and ci2 ci3
-cx_i_ok = 1
+note Keep the recorded gain-7 convention separate from the
+note follow-up using gain 8 of the dominant orthogonal operand.
+fn crIntervention p ulong alt bool to ulong
+m = eval_pair_res_proj p 8 7 true alt
+a = crYes gt m 0.0
+b = crYes eq crBest get p_tgt p
+k = add 1 crYes alt
+crTrack k get crStat 4 a get crStat 5 b
+ret a
 end
 
-note Evaluate naive colliding (7+8) vs Cortex-informed non-interfering orthogonal recovery on unseen test (66)
-un_brk = ulong 0
-un_rec = ulong 0
-un_nv_pass = ulong 0
-un_sf_pass = ulong 0
-for j ulong nt bound 66
-pt = get test_idx j
-p7t = get m_pass add mul pt N_MODS 8
-p8t = get m_pass add mul pt N_MODS 9
-nv_m = eval_pair_res_proj pt 7 8 false
-nv_ok = ulong 0
-if gt nv_m 0.0
-nv_ok = 1
-un_nv_pass = add un_nv_pass 1
+fn crStageTwo to void
+if not load_gf_of p_sp07 true
+exit 65
 end
-note Cortex exclusion / orthogonal switch: pick higher cal-precision partner (ord 8) + orthogonalized delta
-sf_m = eval_pair_res_proj pt 8 7 true
-sf_ok = ulong 0
-if gt sf_m 0.0
-sf_ok = 1
-un_sf_pass = add un_sf_pass 1
+if not load_gf_of p_sp08 false
+exit 65
 end
-if and or eq p7t 1 eq p8t 1 eq nv_ok 0
-un_brk = add un_brk 1
-if eq sf_ok 1
-un_rec = add un_rec 1
+for p ulong MAXP
+x = add mul p N_MODS 8
+ok = or eq get m_pass x 1 eq get m_pass add x 1 1
+m = eval_pair_res_proj p 7 8 false false
+broke = and ok le m 0.0
+if eq get p_split p 0
+if broke
+put crStat 6 add get crStat 6 1
+end
+else
+put crStat 4 crYes gt m 0.0
+put crStat 5 crYes eq crBest get p_tgt p
+a = crIntervention p false
+b = crIntervention p true
+if broke
+put crStat 2 add get crStat 2 1
+put crStat 3 add get crStat 3 a
 end
 end
 end
-
-o_txt t_s2_1
-o_u64 cal_brk
-o_txt t_s2_2
-o_u64 un_brk
-o_txt t_s2_3
-o_u64 un_rec
-o_txt t_s2_4
-o_u64 un_nv_pass
-o_txt t_s2_5
-o_u64 un_sf_pass
-o_txt t_s2_6
-o_u64 cx_i_ok
+o_txt crSafe
+crField get crStat 6
+crField get crStat 2
+o_u64 get crStat 3
 o_txt t_nl
+crReport crOrth 1 66 crClean 1 true
+crReport crDom 2 66 crClean 2 true
 end
 
-note ---- STAGE 3: OLLMBPE1 + Full Forward + fork/execprog(bin/substrate-lab) + Blind Unseen Verify ----
 fn bpe_init_cls to void
 for c ulong 256 bound 256
 v = uchar 0
@@ -1111,12 +812,15 @@ fd = fopen p_bpe 0 len p_bpe 0 0
 if lt fd 0
 ret false
 end
+if not crSize int fd 15384
+exit 65
+end
 if not pread_all int fd 0 15384
 x = fclose int fd
 ret false
 end
 x2 = fclose int fd
-if ne rbuf_u64 0 BPE_MAGIC
+if or ne rbuf_u64 0 BPE_MAGIC ne rbuf_u64 8 V_DIM
 ret false
 end
 for s ulong 8192 bound 8192
@@ -1127,6 +831,9 @@ off = add 24 mul 4 k
 a = rbuf_u16 off
 b = rbuf_u16 add off 2
 t = add 256 k
+if or ge a t ge b t
+exit 65
+end
 put bpe_ma t ushort a
 put bpe_mb t ushort b
 key = add mul a 4096 b
@@ -1213,15 +920,7 @@ end
 ret sub j i
 end
 
-fn bpe_encode_ptok buf view uchar * to ulong
-n = len buf
-i = ulong 0
-m = ulong 0
-while lt i n bound 256
-cl = bpe_clen buf i n
-for k ulong cl bound 64
-put bpe_tm k ushort get buf add i k
-end
+fn crBpeMerge cl ulong to ulong
 cm = cl
 dn = false
 while and not dn gt cm 1 bound 64
@@ -1238,10 +937,24 @@ else
 cm = bpe_repl cm best
 end
 end
+ret cm
+end
+fn bpe_encode_ptok buf view uchar * to ulong
+n = len buf
+i = ulong 0
+m = ulong 0
+while lt i n bound 256
+cl = bpe_clen buf i n
+for k ulong cl bound 64
+put bpe_tm k ushort get buf add i k
+end
+cm = crBpeMerge cl
 for k2 ulong cm bound 64
 if lt m T_SEQ
 put ptok m ulong get bpe_tm k2
 m = add m 1
+else
+exit 65
 end
 end
 i = add i cl
@@ -1249,7 +962,6 @@ end
 ret m
 end
 
-note Load full ck.bin (15.8M f64, O_RDONLY)
 fn load_full_ck to bool
 fd = fopen p_ck1 0 len p_ck1 0 0
 if lt fd 0
@@ -1263,6 +975,21 @@ if ne rbuf_u64 0 MAGIC_CK02
 x = fclose int fd
 ret false
 end
+if not crSize int fd 380003448
+exit 65
+end
+if or ne rbuf_u64 8 4096 ne rbuf_u64 16 256
+exit 65
+end
+if or ne rbuf_u64 24 384 ne rbuf_u64 32 12
+exit 65
+end
+if or ne rbuf_u64 40 1536 ne rbuf_u64 48 8
+exit 65
+end
+if or ne rbuf_u64 96 P_TOT ne rbuf_u64 112 17476777157717596655
+exit 65
+end
 idx = ulong 0
 while lt idx P_TOT bound 512
 rem_n = sub P_TOT idx
@@ -1275,7 +1002,7 @@ x = fclose int fd
 ret false
 end
 for j ulong cnt bound 65536
-put wt add idx j bitcast f64 rbuf_u64 mul j 8
+put wt add idx j crRead mul j 8
 end
 idx = add idx cnt
 end
@@ -1296,6 +1023,16 @@ if ne rbuf_u64 0 MAGIC_SP01
 x = fclose int fd
 ret 0
 end
+if not crSize int fd 14165040
+exit 65
+end
+if or ne rbuf_u64 8 8 ne rbuf_u64 16 9
+exit 65
+end
+if or ne rbuf_u64 24 8689643349590638861 ne rbuf_u64 32 SP1_P
+exit 65
+end
+expected = rbuf_u64 40
 h = FNV_BASIS
 idx = ulong 0
 while lt idx SP1_P bound 64
@@ -1311,15 +1048,44 @@ end
 for j ulong cnt bound 65536
 u = rbuf_u64 mul j 8
 h = fnv_u64 h u
-put spw add idx j bitcast f64 u
+put spw add idx j crFinite bitcast f64 u
 end
 idx = add idx cnt
 end
 x2 = fclose int fd
+if ne h expected
+exit 65
+end
 ret h
 end
 
-note Count differing bytes between original merged_rh_ns_orth.sp and edited copy
+note The partial evaluator drops the attention path and uses the
+note foundation gain. Check its precise structural assumptions first.
+fn crIdentity to void
+for j ulong 147456
+if ne bitcast ulong get spw add 442752 j 0
+exit 65
+end
+end
+for i ulong 589824
+if ne bitcast ulong get spw add 1180416 i 0
+exit 65
+end
+end
+for d ulong D_DIM
+a = bitcast ulong get spw add 1770240 d
+if ne a bitcast ulong get wt add GF0 d
+exit 65
+end
+end
+end
+fn crLocal b ulong to bool
+if and ge b 40 lt b 48
+ret true
+end
+ret and ge b 13062192 lt b 13065264
+end
+
 fn count_sp_diffs to ulong
 f1 = fopen p_sp14 0 len p_sp14 0 0
 f2 = fopen p_out_sp 0 len p_out_sp 0 0
@@ -1344,6 +1110,9 @@ ret 999999999
 end
 for i ulong chunk bound 4096
 if ne get b1 i get b2 i
+if not crLocal add off i
+exit 65
+end
 diffs = add diffs 1
 end
 end
@@ -1354,7 +1123,6 @@ x4 = fclose int f2
 ret diffs
 end
 
-note Packed argv builder for Pure-OM-2 execprog (u16 count, then u16 len + bytes per arg)
 fn ex_reset to void
 put exbuf 0 uchar 7
 put exbuf 1 uchar 0
@@ -1414,218 +1182,51 @@ rc = execprog exbuf 0 get exlen 0
 exit 99
 end
 wp = waitpid int pid wstat 0 4 0
-if lt wp 0
+if ne wp pid
 ret long -2
+end
+if ne get wstat 0 uchar 0
+ret long -3
 end
 st = ulong get wstat 1
 ret long st
 end
 
-note Compact forward engine for Stage 3 independent blind evaluation
-fn s3_mha_row hoff ulong t ulong isq f64 to void
-qoff = add mul t D_DIM hoff
-mx = bitcast f64 ulong 18442240474082181120
-nj = add t 1
-for j ulong nj bound 32
-koff = add mul j D_DIM hoff
-dot = 0.0f64
-for e ulong E_DIM bound 32
-dot = add dot mul get qbuf add qoff e get kbuf add koff e
-end
-sc = div dot isq
-put ascr j sc
-mx = fmax mx sc
-end
-sm = 0.0f64
-for j2 ulong nj bound 32
-ev = fexp sub get ascr j2 mx
-put ascr j2 ev
-sm = add sm ev
-end
-for e2 ulong E_DIM bound 32
-acc = 0.0f64
-for j3 ulong nj bound 32
-pr = div get ascr j3 sm
-acc = add acc mul pr get ubuf add add mul j3 D_DIM hoff e2
-end
-put obuf add qoff e2 acc
-end
-end
-
-fn s3_layer_wt_p2 ntok ulong lb ulong to void
-for t3 ulong ntok bound 32
-roff3 = mul t3 D_DIM
-for c2 ulong D_DIM bound 384
-so = 0.0f64
-for r2 ulong D_DIM bound 384
-so = add so mul get obuf add roff3 r2 get wt add add lb 442752 add mul r2 D_DIM c2
-end
-put hmid add roff3 c2 add get hcur add roff3 c2 so
-end
-ss2 = 0.0f64
-for i2 ulong D_DIM bound 384
-v2 = get hmid add roff3 i2
-ss2 = add ss2 mul v2 v2
-end
-s2 = fsqrt add div ss2 384.0 0.00001
-for j2 ulong D_DIM bound 384
-put bnrm j2 mul div get hmid add roff3 j2 s2 get wt add add lb 590208 j2
-end
-for cf ulong F_DIM bound 1536
-sf = 0.0f64
-for r3 ulong D_DIM bound 384
-sf = add sf mul get bnrm r3 get wt add add lb 590592 add mul r3 F_DIM cf
-end
-if le sf 0.0
-sf = 0.0f64
-end
-put fbuf cf sf
-end
-for c3 ulong D_DIM bound 384
-sd = 0.0f64
-for rf ulong F_DIM bound 1536
-fv = get fbuf rf
-if gt fv 0.0
-sd = add sd mul fv get wt add add lb 1180416 add mul rf D_DIM c3
-end
-end
-put hcur add roff3 c3 add get hmid add roff3 c3 sd
-end
-end
-end
-
-fn s3_layer_wt ntok ulong lb ulong to void
-for t ulong ntok bound 32
-roff = mul t D_DIM
-ss = 0.0f64
-for i ulong D_DIM bound 384
-v = get hcur add roff i
-ss = add ss mul v v
-end
-s = fsqrt add div ss 384.0 0.00001
-for j ulong D_DIM bound 384
-put anrm add roff j mul div get hcur add roff j s get wt add lb j
-end
-for c ulong D_DIM bound 384
-sq = 0.0f64
-sk = 0.0f64
-su = 0.0f64
-for r ulong D_DIM bound 384
-av = get anrm add roff r
-rc = add mul r D_DIM c
-sq = add sq mul av get wt add add lb 384 rc
-sk = add sk mul av get wt add add lb 147840 rc
-su = add su mul av get wt add add lb 295296 rc
-end
-put qbuf add roff c sq
-put kbuf add roff c sk
-put ubuf add roff c su
-end
-end
-isq = fsqrt 32.0f64
-for hd ulong H_DIM bound 12
-hoff = mul hd E_DIM
-for t2 ulong ntok bound 32
-s3_mha_row hoff t2 isq
-end
-end
-s3_layer_wt_p2 ntok lb
-end
-
 fn s3_run_trunk ntok ulong to void
-for t ulong ntok bound 32
-tk = get ptok t
-wrow = mul tk D_DIM
-prow = add WPE0 mul t D_DIM
-roff = mul t D_DIM
-for d ulong D_DIM bound 384
-put hcur add roff d add get wt add wrow d get wt add prow d
+for t ulong ntok bound 136
+w = mul get ptok t D_DIM
+r = mul t D_DIM
+for d ulong D_DIM
+j = add r d
+v = get wt add w d
+put hcur j add v get wt add WPE0 j
 end
 end
-for lay ulong L_BASE bound 8
-s3_layer_wt ntok add LAY0 mul lay LSTR
+for l ulong L_BASE
+s3_layer_wt ntok add LAY0 mul l LSTR
 end
 end
-
-note Run ONLY last-token Layer-8 FFN of rank-1 spw (since Wo=0 in merged_rh_ns_orth.sp & rank-1 edit!)
 fn s3_run_sp_last ntok ulong to void
-roff = mul sub ntok 1 D_DIM
+r = mul sub ntok 1 D_DIM
+for d ulong D_DIM
+j = add r d
+put hmid j get hcur j
+end
+crHidden r 0 true
+end
+fn s3_margin_from_htmp a ulong b ulong to f64
 ss = 0.0f64
-for i ulong D_DIM bound 384
-v = get hcur add roff i
-ss = add ss mul v v
-end
-s = fsqrt add div ss 384.0 0.00001
-for j ulong D_DIM bound 384
-put bnrm j mul div get hcur add roff j s get spw add 590208 j
-end
-for cf ulong F_DIM bound 1536
-sf = 0.0f64
-for r ulong D_DIM bound 384
-sf = add sf mul get bnrm r get spw add 590592 add mul r F_DIM cf
-end
-if le sf 0.0
-sf = 0.0f64
-end
-put fbuf cf sf
-end
-for c ulong D_DIM bound 384
-sd = 0.0f64
-for rf ulong F_DIM bound 1536
-fv = get fbuf rf
-if gt fv 0.0
-sd = add sd mul fv get spw add 1180416 add mul rf D_DIM c
-end
-end
-put htmp c add get hcur add roff c sd
-end
-end
-
-fn s3_margin_from_htmp tpos ulong tneg ulong to f64
-ss = 0.0f64
-for i ulong D_DIM bound 384
+for i ulong D_DIM
 v = get htmp i
 ss = add ss mul v v
 end
 s = fsqrt add div ss 384.0 0.00001
-wp = mul tpos D_DIM
-wn = mul tneg D_DIM
-lp = 0.0f64
-ln = 0.0f64
-for j ulong D_DIM bound 384
-zj = mul div get htmp j s get wt add GF0 j
-lp = add lp mul zj get wt add wp j
-ln = add ln mul zj get wt add wn j
+for j ulong D_DIM
+u = div get htmp j s
+put zvec j crFinite mul u get wt add GF0 j
 end
-ret sub lp ln
+ret crFinite sub crValue a crValue b
 end
-
-fn s3_top1_from_htmp to ulong
-ss = 0.0f64
-for i ulong D_DIM bound 384
-v = get htmp i
-ss = add ss mul v v
-end
-s = fsqrt add div ss 384.0 0.00001
-for j ulong D_DIM bound 384
-put zvec j mul div get htmp j s get wt add GF0 j
-end
-bv = ulong 0
-bs = bitcast f64 ulong 18442240474082181120
-for vi ulong V_DIM bound 4096
-wr = mul vi D_DIM
-acc = 0.0f64
-for d ulong D_DIM bound 384
-acc = add acc mul get zvec d get wt add wr d
-end
-if gt acc bs
-bs = acc
-bv = vi
-end
-end
-ret bv
-end
-
 fn enc_s3_prompt grp ulong idx ulong to ulong
 if eq grp 0
 if eq idx 0
@@ -1699,148 +1300,329 @@ end
 ret bpe_encode_ptok ct_7
 end
 
-fn run_stage3_missing_cap to void
-o_txt t_s3_h
+fn crFresh to void
+note O_CREAT | O_EXCL | O_WRONLY, mode 0600. Disallow stale reuse.
+fd = fopen p_out_sp 0 len p_out_sp 193 384
+if lt fd 0
+exit 73
+end
+if ne fclose int fd 0
+exit 73
+end
+end
+fn crEdit to void
 if not bpe_load_file
-o_txt t_err_io
-ret
+exit 65
 end
-n_le = bpe_encode_ptok t_tok_le
-tok_le = get ptok 0
-n_lt = bpe_encode_ptok t_tok_lt
-tok_lt = get ptok 0
+if ne bpe_encode_ptok t_tok_le 1
+exit 65
+end
+if ne get ptok 0 2588
+exit 65
+end
+if ne bpe_encode_ptok t_tok_lt 2
+exit 65
+end
+if ne get ptok 0 287
+exit 65
+end
+if ne get ptok 1 305
+exit 65
+end
+if or ne get bpe_ma 287 ushort 32 ne get bpe_mb 287 ushort 109
+exit 65
+end
+if or ne get bpe_ma 305 ushort 117 ne get bpe_mb 305 ushort 108
+exit 65
+end
+o_txt crEncoding
+h = load_sp1 p_sp14
+if ne h 9144825903233273431
+exit 65
+end
+crIdentity
+crFresh
+if ne invoke_substrate_lab 2588 287 0
+exit 71
+end
+u = load_sp1 p_out_sp
+if ne u 6316126875947301392
+exit 65
+end
+d = count_sp_diffs
+if or le d 8 gt d 3080
+exit 65
+end
+put crStat 7 h
+put crStat 8 u
+put crStat 9 d
+end
 
-note Invoke conductor-core's bin/substrate-lab edit on an isolated copy of merged_rh_ns_orth.sp
-rc = invoke_substrate_lab tok_le tok_lt
-fnv_orig = load_sp1 p_sp14
-fnv_edit = load_sp1 p_out_sp
-bdiffs = count_sp_diffs
-
-o_txt t_s3_1
-o_i64 rc
-o_txt t_s3_2
-o_u64 tok_le
-o_txt t_s3_3
-o_u64 tok_lt
-o_txt t_s3_4
-o_hex fnv_orig
-o_txt t_s3_5
-o_hex fnv_edit
-o_txt t_s3_6
-o_u64 bdiffs
+fn crExtract group ulong i ulong to ulong
+n = enc_s3_prompt group i
+if or eq n 0 gt n T_SEQ
+exit 65
+end
+o_txt crPrompt
+crField group
+crField i
+crField n
+if and gt n 32 eq get crStat 12 0
+put crStat 13 add get crStat 13 1
+n = 32
+end
+o_u64 n
 o_txt t_nl
-
-note Independently evaluate untouched parent/orth vs edited rank-1 copy on unseen BOUND_LE + controls!
-base_pos = ulong 0
-edit_pos = ulong 0
-base_neg = ulong 0
-edit_neg = ulong 0
-md_sum = 0.0f64
-
-for i ulong 8 bound 8
-nt = enc_s3_prompt 0 i
-s3_run_trunk nt
-roff = mul sub nt 1 D_DIM
-for d ulong D_DIM bound 384
-put htmp d get hcur add roff d
+s3_run_trunk n
+r = mul sub n 1 D_DIM
+for d ulong D_DIM
+put htmp d crFinite get hcur add r d
 end
-m0 = s3_margin_from_htmp tok_le tok_lt
-if gt m0 0.0
-base_pos = add base_pos 1
+ret n
 end
-s3_run_sp_last nt
-m1 = s3_margin_from_htmp tok_le tok_lt
-if gt m1 0.0
-edit_pos = add edit_pos 1
+note Generate up to five unconstrained tokens. Only EOS stops a
+note continuation early. The grader never supplies a token or prefix.
+fn crContinuation n ulong edited bool to ulong
+s3_run_trunk n
+if edited
+s3_run_sp_last n
+else
+r = mul sub n 1 D_DIM
+for i ulong D_DIM
+put htmp i get hcur add r i
 end
-md_sum = add md_sum sub m1 m0
 end
-
-for j ulong 8 bound 8
-nt2 = enc_s3_prompt 1 j
-s3_run_trunk nt2
-roff2 = mul sub nt2 1 D_DIM
-for d2 ulong D_DIM bound 384
-put htmp d2 get hcur add roff2 d2
+z = s3_margin_from_htmp 2588 287
+ret crBest
 end
-m0n = s3_margin_from_htmp tok_lt tok_le
-if gt m0n 0.0
-base_neg = add base_neg 1
+fn crDecode n ulong first ulong edited bool to void
+t = first
+start = mul 5 crYes edited
+for j ulong 5
+put crOutput add start j t
+if eq t 0
+t = 4096
+else
+if and lt j 4 lt t V_DIM
+put ptok add n j t
+t = crContinuation add add n j 1 edited
 end
-s3_run_sp_last nt2
-m1n = s3_margin_from_htmp tok_lt tok_le
-if gt m1n 0.0
-edit_neg = add edit_neg 1
+end
 end
 end
 
-ctrl_zd = ulong 0
-ctrl_t1 = ulong 0
-for k ulong 8 bound 8
-nt3 = enc_s3_prompt 2 k
-s3_run_trunk nt3
-roff3 = mul sub nt3 1 D_DIM
-for d3 ulong D_DIM bound 384
-put htmp d3 get hcur add roff3 d3
+note Expand the generated IDs using the checked BPE merge DAG.
+note Only five bytes are needed for a spelling and a boundary.
+fn crExpand token ulong count ulong to ulong
+put crStack 0 token
+n = ulong 1
+while and gt n 0 lt count 5 bound 32768
+n = sub n 1
+k = get crStack n
+if lt k 256
+put crBytes count uchar k
+count = add count 1
+else
+if ge n 4094
+exit 65
 end
-t0 = s3_top1_from_htmp
-s3_run_sp_last nt3
-zd = true
-for d4 ulong D_DIM bound 384
-if ne bitcast ulong get htmp d4 bitcast ulong get hcur add roff3 d4
-zd = false
-end
-end
-if zd
-ctrl_zd = add ctrl_zd 1
-end
-t1 = s3_top1_from_htmp
-if eq t0 t1
-ctrl_t1 = add ctrl_t1 1
+put crStack n ulong get bpe_mb k
+put crStack add n 1 ulong get bpe_ma k
+n = add n 2
 end
 end
-
-note Register verified new rank-1 capability in live Spark Cortex :18080!
-cc1 = cx_put_ent cx_c_id cx_c_ty cx_c_nm cx_c_ct
-cc2 = cx_put_clm cx_c_c1 cx_c_id cx_pr_dv cx_sp14
-cx_c_ok = ulong 0
-if and cc1 cc2
-cx_c_ok = 1
+ret count
 end
-
-o_txt t_s3_7
-o_u64 base_pos
-o_txt t_s3_8
-o_u64 edit_pos
-o_txt t_s3_9
-o_u64 base_neg
-o_txt t_s3_10
-o_u64 edit_neg
-o_txt t_s3_11
-o_i64 long mul div md_sum 8.0 1000.0
-o_txt t_s3_12
-o_u64 ctrl_zd
-o_txt t_s3_13
-o_u64 ctrl_t1
-o_txt t_s3_14
-o_u64 cx_c_ok
+fn crMatches g ulong to ulong
+for j ulong 4
+c = get t_tok_le j
+if eq g 1
+c = get t_tok_lt j
+end
+if ne get crBytes j c
+ret 0
+end
+end
+d = get crBytes 4
+if or eq d uchar 95 ne get bpe_cls d uchar 0
+ret 0
+end
+ret 1
+end
+fn crGrade g ulong i ulong edited ulong to ulong
+o_txt crEmits
+crField g
+crField i
+crField edited
+n = ulong 0
+for j ulong 5
+t = get crOutput add mul edited 5 j
+crField t
+if lt t V_DIM
+n = crExpand t n
+end
+end
+ok = ulong 0
+if eq n 5
+ok = crMatches g
+end
+o_u64 ok
 o_txt t_nl
+ret ok
+end
+fn crSpell g ulong i ulong n ulong a ulong b ulong to void
+crDecode n a false
+crDecode n b true
+u = crGrade g i 0
+v = crGrade g i 1
+p = add 54 mul g 5
+crInc p 1
+crPair add p 1 u v
+end
+fn crWordRow g ulong to void
+p = add 54 mul g 5
+if ne get crTotals p 8
+exit 65
+end
+crCheck add p 1 8
+o_txt crStats
+crField g
+for i ulong 4
+crField get crTotals add p i
+end
+o_u64 get crTotals add p 4
+o_txt t_nl
+end
+fn crTask g ulong i ulong a ulong b ulong to f64
+n = crExtract g i
+m = s3_margin_from_htmp a b
+t = crBest
+s3_run_sp_last n
+v = s3_margin_from_htmp a b
+e = crBest
+before = crYes gt m 0.0
+after = crYes gt v 0.0
+crTrack add 3 g before after crYes eq t a crYes eq e a
+crTrack 5 before after crYes eq t a crYes eq e a
+crSpell g i n t e
+ret sub v m
+end
+fn crControl i ulong to void
+n = crExtract 2 i
+m = s3_margin_from_htmp 2588 287
+a = crBest
+s3_run_sp_last n
+v = s3_margin_from_htmp 2588 287
+b = crBest
+r = mul sub n 1 D_DIM
+same = true
+for d ulong D_DIM
+z = bitcast ulong get hcur add r d
+if ne z bitcast ulong get htmp d
+same = false
+end
+end
+if same
+if or ne a b ne bitcast ulong m bitcast ulong v
+exit 65
+end
+put crStat 10 add get crStat 10 1
+end
+if eq a b
+put crStat 11 add get crStat 11 1
+end
+end
+fn crComplete to bool
+if or ne get crStat 10 8 ne get crStat 11 8
+ret false
+end
+if or ne get crStat 13 0 eq get crTotals 57 0
+ret false
+end
+if or ne get crTotals 58 0 ne get crTotals 63 0
+ret false
+end
+if not crClean 3 true
+ret false
+end
+ret and crClean 4 false crClean 5 true
+end
+fn crStageThree to void
+crEdit
+total = 0.0f64
+for i ulong 8
+total = add total crTask 0 i 2588 287
+x = crTask 1 i 287 2588
+crControl i
+end
+crWordRow 0
+crWordRow 1
+o_txt crMode
+o_u64 get crStat 13
+o_txt t_nl
+o_txt crRank
+o_hex get crStat 7
+o_txt crTab
+o_hex get crStat 8
+o_txt crTab
+crField get crStat 9
+o_i64 long mul total 125.0
+o_txt t_nl
+o_txt crCtrl
+crField get crStat 10
+crField get crStat 11
+o_u64 8
+o_txt t_nl
+crReport crAdd 3 8 crClean 3 true
+crReport crMul 4 8 crClean 4 false
+crReport crSum 5 16 crComplete
 end
 
 fn main to int
-o_txt t_hdr
-t_ok = load_token
-if not load_m3_m4
-o_txt t_err_io
-ret 1
-end
-if not load_full_ck
-o_txt t_err_io
+if ne argcnt 2
 ret 2
 end
-run_stage1_wrong_route
-run_stage2_interference
-run_stage3_missing_cap
-o_txt t_done
-ret 0
+n = argread 1 crArg 0 32
+if eq n 5
+for i ulong 5
+if ne get crArg i get crFull i
+ret 2
+end
+end
+put crStat 12 1
+else
+if ne n 6
+ret 2
+end
+for i ulong 6
+if ne get crArg i get crReplay i
+ret 2
+end
+end
+end
+if not load_m3_m4
+ret 65
+end
+if not load_full_ck
+ret 65
+end
+o_txt crStart
+o_txt crLimit
+if eq get crStat 12 0
+o_u64 32
+else
+o_u64 T_SEQ
+end
+o_txt t_nl
+o_txt crHeader
+crStageOne
+crStageTwo
+crStageThree
+o_txt crEnd
+if and crClean 0 true and crClean 1 true crComplete
+o_txt crHold
+ret 77
+end
+o_txt crFail
+ret 76
 end

@@ -167,10 +167,10 @@ end
 
 fn aud_scan_one idx ulong to void
 plen = manifest_copy_path idx
-if not sha_file_ro part io_path 0 plen
+if not spFromPath plen true
 exit 31
 end
-if not spec_load part io_path 0 plen
+if not spFromPath plen false
 exit 32
 end
 nl = get spec_nlay 0
@@ -379,7 +379,7 @@ if eq ord cur
 ret 0
 end
 plen = manifest_copy_path ord
-if not spec_load part io_path 0 plen
+if not spFromPath plen false
 exit 34
 end
 ret 1

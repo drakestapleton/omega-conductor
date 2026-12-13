@@ -98,7 +98,6 @@ global m3_toks ulong 3168
 
 note Scratch buffers for parsing & trunk
 global m3_fbuf uchar 65536
-global m3_tokbuf ulong 256
 global m3_h_in_last f64 50688
 global m3_h_delta f64 861696
 
@@ -115,6 +114,20 @@ global m3_zcomp f64 384
 global m3_pair_stats ulong 16
 global m3_parity f64 4
 global m3_pathbuf uchar 256
+
+fn m3Encode cs ulong cl ulong to ulong
+if or gt cs 65536 gt cl 4096
+exit 65
+end
+if gt add cs cl 65536
+exit 65
+end
+buf = new uchar 4096 0
+for i ulong cl bound 4096
+put buf i get m3_fbuf add cs i
+end
+ret bpe_encode part buf 0 cl
+end
 
 fn str_eq a view uchar * b view uchar * to bool
 if ne len a len b
@@ -206,7 +219,7 @@ put m3_split p sp
 ret
 end
 if eq col 3
-nt = bpe_encode part m3_fbuf cs cl
+nt = m3Encode cs cl
 if eq nt 0
 exit 41
 end
@@ -224,7 +237,7 @@ end
 ret
 end
 if eq col 4
-nt = bpe_encode part m3_fbuf cs cl
+nt = m3Encode cs cl
 if eq nt 0
 exit 42
 end
@@ -232,7 +245,7 @@ put m3_tgt p get bpe_toks 0
 ret
 end
 if eq col 5
-nt = bpe_encode part m3_fbuf cs cl
+nt = m3Encode cs cl
 if eq nt 0
 exit 43
 end
@@ -476,6 +489,7 @@ end
 
 note Bit-exact parity cross-check against ollm eval/speval on ns_held.tok window 0 (T=256)
 fn m3_check_ollm_parity to void
+m3_tokbuf = new ulong 256 0
 ytok = new ulong 256 0
 fd = io_open_ro TOK_0
 if lt fd 0
@@ -494,14 +508,14 @@ spine_trunk part m3_tokbuf 0 256 256
 spine_save_slot 0 256
 put m3_parity 0 m3_eval_win0_loss part ytok 0 256 false
 plen = manifest_copy_path 1
-if not spec_load part io_path 0 plen
+if not spFromPath plen false
 exit 54
 end
 spine_load_slot 0 256
 spec_run_suffix 256 false
 put m3_parity 1 m3_eval_win0_loss part ytok 0 256 true
 plen = manifest_copy_path 14
-if not spec_load part io_path 0 plen
+if not spFromPath plen false
 exit 55
 end
 spine_load_slot 0 256
@@ -547,6 +561,7 @@ end
 end
 
 fn m3_trunk_one p ulong tfd int hfd int pfd int to void
+m3_tokbuf = new ulong 256 0
 h_data_base = add 32 mul M3_MAXP 104
 ct = get m3_ct p
 poff = mul p M3_CT
@@ -671,7 +686,7 @@ m3_load_h_in_last
 s = s0
 while le s s1 bound 32
 plen = manifest_copy_path s
-if not spec_load part io_path 0 plen
+if not spFromPath plen false
 exit 64
 end
 sp_len = build_shard_path add s 1
@@ -732,26 +747,49 @@ end
 ret 0
 end
 
+fn m3Sum base_in ulong b1 ulong b2 ulong i ulong to f64
+dv = add get m3_h_delta add b1 i get m3_h_delta add b2 i
+v = add get m3_h_in_last add base_in i dv
+ret v
+end
+
+fn m3Norm ss f64 to void
+sc = fsqrt add div ss 384.0f64 0.00001f64
+for j ulong SP_D
+put m3_zcomp j mul div get m3_hcomp j sc get w_spine add SP_GF_OFF j
+end
+end
+
 fn m3_eval_res_sum p ulong s1 ulong s2 ulong to ulong
 base_in = mul p SP_D
 b1 = mul add mul p M3_SPECS s1 SP_D
 b2 = mul add mul p M3_SPECS s2 SP_D
 ss = 0.0f64
 for i ulong SP_D
-v = add get m3_h_in_last add base_in i add get m3_h_delta add b1 i get m3_h_delta add b2 i
+v = m3Sum base_in b1 b2 i
 put m3_hcomp i v
 ss = add ss mul v v
 end
-sc = fsqrt add div ss 384.0f64 0.00001f64
-for j ulong SP_D
-put m3_zcomp j mul div get m3_hcomp j sc get w_spine add SP_GF_OFF j
-end
+m3Norm ss
 ret m3_res_dot p
+end
+
+fn m3Delta p ulong s ulong dfd int to void
+dbase = mul add mul p M3_SPECS s SP_D
+for d ulong SP_D
+put m3_h_delta add dbase d bitcast f64 io_r64 add 40 mul d 8
+end
+for b ulong 3072
+put io_rbuf b get io_rbuf add 40 b
+end
+if not io_pwrite_all dfd add 32 mul dbase 8 3072
+exit 72
+end
 end
 
 fn m3_merge_one m ulong lfd int dfd int to void
 plen = build_shard_path m
-sfd = io_open_ro part m3_pathbuf 0 plen
+sfd = int fopen m3_pathbuf 0 plen 0 0
 if lt sfd 0
 exit 71
 end
@@ -768,16 +806,7 @@ put m3_margin idx bitcast f64 io_r64 24
 put m3_loss idx bitcast f64 io_r64 32
 if gt m 0
 s = sub m 1
-dbase = mul add mul p M3_SPECS s SP_D
-for d ulong SP_D
-put m3_h_delta add dbase d bitcast f64 io_r64 add 40 mul d 8
-end
-for b ulong 3072
-put io_rbuf b get io_rbuf add 40 b
-end
-if not io_pwrite_all dfd add 32 mul add mul p M3_SPECS s 3072 3072
-exit 72
-end
+m3Delta p s dfd
 end
 if not io_pread_all sfd add rec_off 3112 32768
 exit 72
@@ -1212,15 +1241,16 @@ end
 if not manifest_load CANON_SPEC_TSV
 exit 12
 end
-al = argread 1 io_arg 0 4096
+verb = new uchar 4096 0
+al = argread 1 verb 0 4096
 if le al 0
 exit 2
 end
-if str_eq part io_arg 0 ulong al CMD_TRUNK
+if str_eq part verb 0 ulong al CMD_TRUNK
 m3_cmd_trunk
 ret 0
 end
-if str_eq part io_arg 0 ulong al CMD_SHARD
+if str_eq part verb 0 ulong al CMD_SHARD
 if ne ulong argcnt 4
 exit 2
 end
@@ -1229,7 +1259,7 @@ s1 = parse_u64_arg 3
 m3_cmd_shard s0 s1
 ret 0
 end
-if str_eq part io_arg 0 ulong al CMD_REDUCE
+if str_eq part verb 0 ulong al CMD_REDUCE
 m3_cmd_reduce
 ret 0
 end

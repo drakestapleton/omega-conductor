@@ -1,0 +1,11 @@
+'ReplayMeasure.balance' depends on axioms: [propext, Quot.sound]
+'ReplayMeasure.changes' depends on axioms: [propext, Quot.sound]
+'ReplayMeasure.survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReplayMeasure.equalTotalsCanHideDamage' does not depend on any axioms
+'ReplayMeasure.rivalIsWeaker' does not depend on any axioms
+'ReplayMeasure.fixedReference' depends on axioms: [propext, Quot.sound]
+'ReplayMeasure.prefixOnly' does not depend on any axioms
+'ReplayMeasure.strictImprovement' depends on axioms: [propext, Quot.sound]
+'ReplayMeasure.rejectsControl' depends on axioms: [propext, Quot.sound]
+'ReplayMeasure.roleReversal' depends on axioms: [propext, Quot.sound]
+'ReplayMeasure.rowAddress' does not depend on any axioms

@@ -1,5 +1,7 @@
 # Milestone VII Receipt: Closed Recursive Failure-Diagnosis Loop (`conductor-recurse`)
 
+> **Historical receipt.** This historical account describes a known edit and the earlier write path. The current replay rejects it. No spelling or full-vocabulary token gain was observed in the third stage. [See the measured audit](../MEASUREMENT.md).
+
 - **Source:** `om/engine/conductor_recurse.om` (Pure Seeded Omega `OM-2`, native loopback TCP client to Spark Cortex `:18080`, native `fork`+`execprog`+`waitpid` invocation of `bin/substrate-lab`, full Pure-OM-2 `OLLMBPE1` + transformer forward verifier, zero C/gcc/Python scaffolding)
 - **Binary:** `bin/conductor-recurse`
 - **Compiler Pin:** `/home/drakestapleton/omega-mv/seed/out/omc` (`sha256: 6ac2b1e7bd9b37f8800a0199960f9cb8170707d9fc58f51f3f00125a2d070173`)

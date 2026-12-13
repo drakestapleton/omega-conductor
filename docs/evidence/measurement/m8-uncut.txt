@@ -1,0 +1,16 @@
+M8_REPLAY version=1 offline=1 fresh=0 max_encoded_prefix=128
+=== M-VIII PART (a): PHYSICAL DIFFERENCE / BIT-EXACT EQUIVALENCE (15.8M vs 17.6M) ===
+SPINE1_CK02_LOADED params=15833472 layers=8 fnv=0xd55b8e36bcd4c105
+SP14_ORTH_LOADED params=1770624 total=17604096 layers=9 fnv=0x7ee8f2b527028e57
+SP01_NS_NEGCTRL_LOADED params=1770624 fnv=0xfd883fb709a1566e
+PART_A_RESULTS prompts=24 logits=98304 orth_bit_mismatches=0 orth_max_abs_diff_u6=0 fnv_ck02=0x23176e9ae74392b4 fnv_orth=0x23176e9ae74392b4 neg_ns_bit_mismatches=98304 fnv_ns=0xf7781b135d7f21ac
+=== M-VIII PART (b): CROSS-SUBSTRATE TRANSFER (OLLMCK02 merges4096 -> OLLMCK03 omega4096) ===
+SPINE1_BPE_TOKENS tok_add=2588 tok_mul_first=287 add_pieces/mul_pieces=1/2
+SPINE1_REPLAY_RIVAL_16 baseline_acc=8 mech1_acc=14 ctrl_top1_preserved=7 gate_test=16 gate_ctrl=1 first_token_hits=0/4 lost_first_token_hits=0 lost_rival_hits=0
+SPINE2_CK03_LOADED params=15833472 lv=16 lp=2 lc=4 np=3 fnv=0x1594c2c38e295f6d
+SPINE2_BPE_TOKENS tok_add=290 tok_mul_first=365 add_pieces/mul_pieces=1/1
+SPINE2_REPLAY_RIVAL_16 baseline_acc=9 naive_weight_copy_acc=9 mech2_reconstructed_acc=15 ctrl_top1_preserved=8 gate_test=16 gate_ctrl=0 first_token_hits=0/7/0 lost_first_token_hits=0 lost_rival_hits=0
+PAIR_DECISIONS_16 agree_n1_n2=13 both_correct=13 naive_agree_n1=11
+SUBSTRATE_ORTHOGONALITY cos_u1_u2_milli=106 cos_v1_v2_milli=72
+cropped_encodings=0
+M8_OFFLINE no_external_writes=1 eligible=0 result=REJECTED
