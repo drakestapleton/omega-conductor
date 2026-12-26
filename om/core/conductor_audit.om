@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note omega-conductor: om/core/conductor_audit.om
 note Step A + Identity Elimination Audit & Bit-Exact 49 -> 46 Alternating Schedule Verifier.
 

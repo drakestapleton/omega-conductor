@@ -93,4 +93,4 @@ broken_model_controls: 3/3 refuted (REFUTED_AS_EXPECTED)
 
 ## License
 
-[Apache-2.0 WITH LLVM-exception](LICENSE) · [Notice](NOTICE)
+[MIT License](LICENSE) for first-party software and bundled docs · [Notice](NOTICE). Other items retain their original terms.

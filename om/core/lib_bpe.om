@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note omega-conductor: om/core/lib_bpe.om
 note Compact Pure Seeded OM-2 OLLMBPE1 tokenizer matching omega-helix bpe.om bit-for-bit.
 

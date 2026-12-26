@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Pure Seeded Omega (OM-2) build script for omega-conductor (3 core + 7 engine binaries).
 set -eu
 

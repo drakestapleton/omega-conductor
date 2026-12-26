@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Optional model replay. Host isolation, mounts and comparisons only.
 set -euo pipefail
 umask 077
